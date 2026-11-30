@@ -12,27 +12,21 @@ on:
   # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
+  # Builds, without deploying, the docs of a pull request
+  pull_request:
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-# Allow one concurrent deployment
-concurrency:
-  group: "pages"
-  cancel-in-progress: true
 
 jobs:
-  # Single deploy job since we're just deploying
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
+    # configure-pages reads the Pages settings of the repository
+    permissions:
+      contents: read
+      pages: read
     runs-on: ubuntu-latest
     steps:
     - name: Checkout
@@ -58,6 +52,23 @@ jobs:
       with:
         path: 'docs/_build'
 
+  # In its own job, "Re-run failed jobs" retries the deploy alone, against the
+  # one artifact the build uploaded; a re-run of a single job uploads a second.
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    # Allow one concurrent deployment
+    concurrency:
+      group: "pages"
+      cancel-in-progress: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
     - name: Deploy to GitHub Pages
       id: deployment
       uses: actions/deploy-pages@v5.0.1
