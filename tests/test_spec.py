@@ -3272,6 +3272,40 @@ def test_a_field_citing_a_section_of_several_formats_is_linked_to_the_general():
     assert foo1.structure is not None and foo1.structure.figure_nr == 1
 
 
+def test_a_figure_cited_for_another_field_lays_out_none_of_this_one():
+    """MAXPIDS of Base 2.4 Figure 294 cites Figure 656 for NPID, whose bound it
+    holds; IOSQPRP1 of Figure 433 holds the contents of PRP1, and is laid out by
+    the figure it cites for PRP1"""
+
+    spec = document_of(
+        figure_of(
+            1,
+            "Foo Configuration Descriptor",
+            ("Bytes", "Description"),
+            (
+                "01:00",
+                "Max Foo Identifiers (MAXFID): The maximum value allowed in the "
+                "Number of Foo Identifiers (NFID) field (refer to Figure 2).",
+            ),
+            (
+                "03:02",
+                "Foo Pointer (FOOP1): This field contains the contents of the "
+                "Bar Pointer (BARP) field (refer to Figure 2).",
+            ),
+        ),
+        figure_of(
+            2,
+            "Foo Operation Specific",
+            ("Bits", "Description"),
+            ("15:00", "Number of Foo Identifiers (NFID): How many."),
+        ),
+    )
+    fields = {f.acronym: f for f in spec.structures[0].fields}
+    assert fields["MAXFID"].structure is None and fields["MAXFID"].fields == []
+    assert fields["FOOP1"].structure is not None
+    assert fields["FOOP1"].structure.figure_nr == 2
+
+
 def test_a_numbered_field_is_linked_to_the_structure_its_name_captions():
     """PRP1 and PRP2 of the Common Command Format are "PRP Entry 1" and "PRP
     Entry 2", and Base 2.4 Figure 111 is "PRP Entry - Page Base Address and
