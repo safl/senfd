@@ -5642,6 +5642,7 @@ def resolve(document: SpecDocument) -> SpecDocument:
     give_pointer_cases(document)
     nest_layouts(document)
     bytes_of_bits(document)
+    status_values_laid_out(document)
     name_structures(document)
 
     # A gap where a field was left out as an erratum is that erratum again
@@ -6319,6 +6320,35 @@ def renamed_by_linking_field(document: SpecDocument) -> None:
             if found not in document.errata:
                 document.errata.append(found)
             structure.name = other
+
+
+def status_values_laid_out(document: SpecDocument) -> None:
+    """
+    A layout of fields captioned as status values is the data structure of the
+    feature of its section, and the caption is a candidate erratum. Base 2.4
+    Figure 528 lays out the address of feature 78h and has the caption of
+    Figure 554, "Set Features - Command Specific Status Values".
+    """
+
+    for structure in document.structures:
+        source = structure.source
+        if structure.kind != "status_values":
+            continue
+        name = REGEX_FEATURE_SECTION.sub("", source.section_title or "").strip()
+        if name == (source.section_title or "").strip():
+            continue
+        document.errata.append(
+            Erratum(
+                code="caption",
+                message=f"Figure {source.figure_nr} lays out the data structure of "
+                f"the feature {name} and is captioned as status values",
+                found=structure.title,
+                source=source,
+            )
+        )
+        structure.title = structure.name = name
+        structure.kind = "data_structure"
+        structure.qualifier = None
 
 
 def name_structures(document: SpecDocument) -> None:

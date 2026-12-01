@@ -3508,6 +3508,30 @@ def test_a_table_of_status_values_has_the_status_code_type_and_scope_of_its_capt
     ]
 
 
+def test_a_layout_captioned_as_status_values_is_the_data_structure_of_its_feature():
+    """Base 2.4 Figure 528 lays out the address of feature 78h, in the section of
+    the feature, and has the caption of the status values of Set Features"""
+
+    figure = figure_of(
+        528,
+        "Set Features - Command Specific Status Values",
+        ("Bytes", "Description"),
+        ("03:00", "Reserved"),
+        ("511:04", "Foo Address (FADDR): The address."),
+    )
+    figure.section, figure.section_title = "1.2", "Foo Address (Feature Identifier 78h)"
+    spec = document_of(figure)
+
+    (structure,) = spec.structures
+    assert (structure.name, structure.kind, structure.size) == (
+        "Foo Address",
+        "data_structure",
+        512,
+    )
+    (erratum,) = [e for e in spec.errata if e.code == "caption"]
+    assert erratum.source.figure_nr == 528
+
+
 def test_a_command_has_the_tables_of_status_values_its_name_captions():
     """Base 2.4 Figure 331, "Get Log Page - Command Specific Status Values",
     gives the status values of Get Log Page"""
