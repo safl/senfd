@@ -3157,7 +3157,9 @@ PLACE_KINDS: Dict[str, Role] = {
 def role_of(entry: Entry) -> Role:
     """
     What 'entry' is: the place its name, else its value, else the start of its
-    description says it holds, as "Reserved", or else "field"
+    description says it holds, as "Reserved", else, of a code, the place every
+    other column says it holds, as "Reserved" in the column "Granularity" of
+    SZU in Base 2.4, Figure 48; or else "field"
     """
 
     typed = entry.typed.get(entry.value_column)
@@ -3165,9 +3167,14 @@ def role_of(entry: Entry) -> Role:
         return senfd.fields.place_of(entry.name) or "field"
     if typed and typed.kind in PLACE_KINDS:
         return PLACE_KINDS[typed.kind]
-    if entry.description:
+    if entry.description.strip():
         first = re.split(r"[.:]", entry.description.split("\n")[0], maxsplit=1)[0]
         return senfd.fields.place_of(first.strip()) or "field"
+    places = {
+        senfd.fields.place_of(t.strip()) for t in entry.columns.values() if t.strip()
+    }
+    if typed and len(places) == 1:
+        return places.pop() or "field"
     return "field"
 
 

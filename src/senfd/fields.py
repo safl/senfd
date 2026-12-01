@@ -33,7 +33,7 @@ PLACES: Tuple[Tuple[re.Pattern, Role, str], ...] = (
 # What may follow the word of a place in a name that holds one, as "Reserved
 # by PCI-SIG"; a name going on otherwise is a field's, as "Vendor Specific
 # Information Available"
-QUALIFIED = re.compile(r"^(?:\s+(?:by|for)\b.*)?$", re.IGNORECASE)
+QUALIFIED = re.compile(r"^(?:\s+(?:by|for)\b.*|\s*\([^()]*\))?$", re.IGNORECASE)
 
 
 # How a sentence about a field begins, where a name of one does not
@@ -80,7 +80,8 @@ def identity(
 def place_of(text: Optional[str]) -> Optional[Role]:
     """
     The place that 'text', a name or the start of a description, says something holds,
-    as "reserved" for "Reserved" or "Reserved by PCI-SIG"; None where it names no place
+    as "reserved" for "Reserved", "Reserved by PCI-SIG" or "Reserved (controller type
+    not reported)"; None where it names no place
     """
 
     for form, role, _ in PLACES:
