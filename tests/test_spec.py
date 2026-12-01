@@ -4487,7 +4487,8 @@ def test_short_definitions_beside_names_acronyms_and_asides_are_tidied():
     Status" names another value of the list. SHST 00b keeps "no shutdown has been
     requested" as its description, and "(Controller scope)" stays in the name. ORI 1
     "Get Active ZoneGroup (GAZ) operation" has the acronym GAZ. PIT 001b of CP 1.2
-    Figure 27 has the acronym PUID from its Acronym column.
+    Figure 27 has the acronym PUID from its Acronym column. The version of "RoCE (v1)"
+    of RDMA 1.3 Figure 3 is part of the name.
     """
 
     from senfd.documents.spec import Entry, Source, Values, tidy_value_names
@@ -4518,6 +4519,7 @@ def test_short_definitions_beside_names_acronyms_and_asides_are_tidied():
             Entry(
                 value="11b", name="Foo Unique Identifier", columns={"acronym": "FUID"}
             ),
+            Entry(value="100b", name="FooCE (v1)"),
         ),
         values_of(
             Entry(value="0h", description="No action"),
@@ -4537,6 +4539,7 @@ def test_short_definitions_beside_names_acronyms_and_asides_are_tidied():
         (None, "Foo Information (Controller scope)", ""),
         ("GAF", "Get Active FooGroup operation", ""),
         ("FUID", "Foo Unique Identifier", ""),
+        (None, "FooCE (v1)", ""),
     ]
     # Without a named value in the list, definitions stay descriptions.
     assert [e.name for e in document.values[2].entries] == [None, None]

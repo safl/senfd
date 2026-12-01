@@ -186,9 +186,10 @@ def parse_range(unit: str, text: str) -> Optional[Range]:
 NAME = r"(?P<name>(?:[^:()\[\]]|\[[^\]]*\])+?)(?<!\s)"
 # The colon after a name is followed by a space, or ends the text, but for
 # one after an acronym and its footnote markers; "ZSE:Empty" is the name of a
-# state
+# state. A colon between the name and the acronym, as "Name: (ACR): ...", is
+# a slip of the document
 REGEX_FIELD = re.compile(
-    rf"^{NAME}\s*(?:\((?P<acronym>[^()]+)\)"
+    rf"^{NAME}\s*(?::\s*(?=\([A-Z][A-Z0-9_]*\):))?(?:\((?P<acronym>[^()]+)\)"
     r"(?:\s*[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+(?:,\s*[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)*)?)?\s*(?::(?(acronym)|(?=\s|$))\s*(?P<rest>.*))?$"
 )
 
@@ -198,11 +199,12 @@ REGEX_FIELD = re.compile(
 REGEX_ACRONYM_WORD = re.compile(r"^[A-Z][A-Za-z0-9_-]*$")
 
 # What the acronym after the name of an entry of a table of values looks
-# like: one word, as "FSTS", "F" or "PDU-Type", that is no ordinary word, a
-# letter and lower-case letters after it, so that "(Optional)", "(Admin)" and
-# "(refer to section 1)", which say something of the name, are none
+# like: one word with a capital, as "FSTS", "F" or "PDU-Type", that is no
+# ordinary word, a letter and lower-case letters after it, so that
+# "(Optional)", "(Admin)", "(v1)" and "(refer to section 1)", which say
+# something of the name, are none
 REGEX_ENTRY_ACRONYM = re.compile(
-    r"^(?![A-Za-z][a-z]+$)[A-Za-z0-9]+(?:[-_/.][A-Za-z0-9]+)*$"
+    r"^(?![A-Za-z][a-z]+$)(?=.*[A-Z])[A-Za-z0-9]+(?:[-_/.][A-Za-z0-9]+)*$"
 )
 
 # Rows that are whole in their first line, whatever the lines after them say
