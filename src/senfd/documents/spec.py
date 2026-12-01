@@ -4036,6 +4036,12 @@ def fields_within(fields: List[Bits]) -> Iterator[Bits]:
 
 
 REGEX_FIGURE = re.compile(r"\bFigure\s+(\d+)")
+# A figure cited for a field named by its acronym, as "(NPID) field (refer to
+# Figure 656)" or "(QT) field in Figure 171"
+REGEX_FIELD_CITED = re.compile(
+    r"\((?P<acronym>[A-Z][A-Z0-9_]*)\) field,?\s+(?:\(refer to |in )"
+    r"(?P<figure>Figure\s+\d+)"
+)
 REGEX_SECTION = re.compile(r"\bsection\s+(\d+(?:\.\d+)+)\b")
 # A parenthesis giving an example, with the parentheses nested in it
 REGEX_EXAMPLE = re.compile(r"\(e\.g\.,(?:[^()]|\([^()]*\))*\)")
@@ -5100,6 +5106,17 @@ def link_structures(document: SpecDocument) -> None:
         # A figure given as an example, as "(e.g., the Create I/O Completion
         # Queue command (refer to Figure 571))" of PRP1, lays out one case
         described = REGEX_EXAMPLE.sub("", field.description)
+        # A figure cited for another field the description names, as Figure
+        # 656 for NPID in "the maximum value allowed in the Number of Placement
+        # Identifiers (NPID) field (refer to Figure 656)" of MAXPIDS, lays out
+        # that field, unless this field holds the contents of it
+        if "contents of" not in described:
+            described = REGEX_FIELD_CITED.sub(
+                lambda m: m[0]
+                if m["acronym"] == field.acronym
+                else m[0].replace(m["figure"], ""),
+                described,
+            )
         return [
             (source.document, int(number))
             for number in dict.fromkeys(REGEX_FIGURE.findall(described))
