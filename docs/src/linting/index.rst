@@ -57,6 +57,10 @@ senfd reports these kinds:
 * ``unit``: ranges headed "Bits" that are bytes, where a field is wider
   than 64 bits and does not start and end at byte boundaries, as in Base
   2.4 Figures 372 and 373. senfd reads the ranges as bytes.
+* ``name``: a feature that a table names otherwise than the section
+  defining it, as "Volatile Write Cached" in Base 2.4 Figure 32 for feature
+  06h, which section 5.2.30.1.4 names "Volatile Write Cache". The feature
+  has the name of its section.
 
 A valid range is a span of numbers, a formula over values that the figure
 names, as "(N*16)+15:N*16", or a value left open, as "n/a". Text that is

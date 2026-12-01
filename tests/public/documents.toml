@@ -17,7 +17,7 @@ commands = 58
 features = 51
 log_pages = 51
 structures = 345
-errata = 21
+errata = 22
 document_errors = 9
 not_modelled = 20
 
@@ -82,7 +82,7 @@ commands = 8
 features = 6
 log_pages = 8
 structures = 62
-errata = 3
+errata = 6
 document_errors = 0
 not_modelled = 4
 

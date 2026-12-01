@@ -998,6 +998,7 @@ ErratumCode = Literal[
     "reference",
     "caption",
     "unit",
+    "name",
 ]
 
 
@@ -1014,7 +1015,8 @@ class Erratum(Model):
     The kind of erratum: "value", "acronym", "range" (text that is not a range),
     "range-outside", "range-reversed", "opcode", "gap" (in the dwords of a command),
     "layout-gap" (in a structure), "reference" (to the section of another value or
-    command), "caption" (of another figure) or "unit" (of the ranges of a layout)
+    command), "caption" (of another figure), "unit" (of the ranges of a layout) or
+    "name" (of a feature, other than the section defining it gives)
     """
     message: str
     """What is wrong, said for a person"""
@@ -3357,14 +3359,47 @@ def unassigned_of(
     return unassigned
 
 
+def section_names(document: SpecDocument) -> Dict[int, Tuple[str, Source]]:
+    """The name that the title of the section of a feature gives it, by its
+    identifier, as "Volatile Write Cache" of "Volatile Write Cache (Feature
+    Identifier 06h)"; a section of several features names none of them"""
+
+    named: Dict[int, Tuple[str, Source]] = {}
+    for described in document.dwords.values():
+        for dwords in described:
+            identifiers = feature_identifiers(dwords)
+            title = dwords.source.section_title or ""
+            if len(identifiers) == 1:
+                name = REGEX_FEATURE_SECTION.sub("", title).strip()
+                named.setdefault(identifiers[0], (name, dwords.source))
+    return named
+
+
 def link_features(document: SpecDocument, used: set) -> None:
     """The features of the feature identifier tables, one by identifier, with
-    the dwords described for each, which the captions name by the feature"""
+    the dwords described for each, which the captions name by the feature. The
+    section that defines a feature names it, else the first table that lists
+    it; a table naming it otherwise is a candidate erratum, as "Volatile Write
+    Cached" of Base 2.4 Figure 32 for "Volatile Write Cache" """
 
+    by_section = section_names(document)
     seen: Dict[int, str] = {}
-    for identifier, name, entry, source in identified(
+    for identifier, listed, entry, source in identified(
         document, "feature_name", "feature_identifiers"
     ):
+        name = listed
+        named = by_section.get(identifier)
+        if named and alias(named[0]) != alias(name):
+            found = Erratum(
+                code="name",
+                message=f"Feature {identifier:02X}h is named '{name}', and "
+                f"section {named[1].section} names it '{named[0]}'",
+                found=name,
+                source=source,
+            )
+            if found not in document.errata:
+                document.errata.append(found)
+            name = named[0]
         if identifier in seen:
             continue
         seen[identifier] = alias(name)

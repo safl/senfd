@@ -932,7 +932,7 @@
             "description": "Who made the document and of what",
             "properties": {
                 "format": {
-                    "default": 8,
+                    "default": 9,
                     "description": "The format of the data model, the shape its schema gives",
                     "title": "Format",
                     "type": "integer"
@@ -1271,7 +1271,7 @@
             "description": "Something of a figure that is not what its kind of value must be, as a\nrange beyond the dword it is of, left out of the model; or fields that do\nnot fit together, as two of the same bits, which the model keeps. Each is\na candidate erratum of the specification, saying where it is.",
             "properties": {
                 "code": {
-                    "description": "The kind of erratum: \"value\", \"acronym\", \"range\" (text that is not a range),\n\"range-outside\", \"range-reversed\", \"opcode\", \"gap\" (in the dwords of a command),\n\"layout-gap\" (in a structure), \"reference\" (to the section of another value or\ncommand), \"caption\" (of another figure) or \"unit\" (of the ranges of a layout)",
+                    "description": "The kind of erratum: \"value\", \"acronym\", \"range\" (text that is not a range),\n\"range-outside\", \"range-reversed\", \"opcode\", \"gap\" (in the dwords of a command),\n\"layout-gap\" (in a structure), \"reference\" (to the section of another value or\ncommand), \"caption\" (of another figure), \"unit\" (of the ranges of a layout) or\n\"name\" (of a feature, other than the section defining it gives)",
                     "enum": [
                         "value",
                         "acronym",
@@ -1283,7 +1283,8 @@
                         "layout-gap",
                         "reference",
                         "caption",
-                        "unit"
+                        "unit",
+                        "name"
                     ],
                     "title": "Code",
                     "type": "string"
