@@ -2795,6 +2795,101 @@ def test_an_array_whose_last_entry_names_a_field_is_counted_by_that_field():
     assert {f.array.counted_by for f in namespaces.fields if f.array} == {None}
 
 
+def test_an_array_is_counted_by_the_field_that_gives_its_letter_or_its_number():
+    """NUMHENT of Base 2.4 Figure 400 is "represented as M", the letter of "Host
+    Entry M"; Figure 532 says "where N is the value of the NMED field"; REGSTRNT of
+    Figure 671 "indicates the number of Registrant data structures" """
+
+    def listed(number, caption, counting, last, last_description="The last."):
+        return figure_of(
+            number,
+            caption,
+            ("Bytes", "Description"),
+            ("01:00", counting),
+            ("07:02", "Reserved"),
+            ("15:08", "Foo Entry 0: The first."),
+            ("23:16", "Foo Entry 1: The second."),
+            ("...", ""),
+            ("8*N + 15:8*N + 8", f"Foo Entry {last}: {last_description}"),
+        )
+
+    spec = document_of(
+        listed(1, "Foo A List", "Number of Foo (NFA): It is represented as M.", "M"),
+        listed(
+            2,
+            "Foo B List",
+            "Number of Foo (NFB): How many.",
+            "N",
+            "The last, where N is the value of the NFB field.",
+        ),
+        listed(3, "Foo C List", "Foo Count (NFC): The number of Foo Entries.", "n"),
+        listed(4, "Foo D List", "Foo Count (NFD): How many.", "N"),
+    )
+    assert [
+        {f.array.counted_by for f in s.fields if f.array} for s in spec.structures
+    ] == [{"NFA"}, {"NFB"}, {"NFC"}, {None}]
+
+
+def test_an_array_has_the_maximum_its_counting_field_states_in_other_words():
+    """NUMCIDS of Base 2.4 Figure 139: "There may be up to 2,047 identifiers in the
+    list." """
+
+    spec = document_of(
+        figure_of(
+            139,
+            "Foo Identifier List",
+            ("Bytes", "Description"),
+            (
+                "01:00",
+                "Number of Foo Identifiers (NUMFIDS): There may be up to 2,047 "
+                "identifiers in the list.",
+            ),
+            ("03:02", "Foo Identifier 0: The first."),
+            ("...", ""),
+            ("2*NUMFIDS + 1:2*NUMFIDS", "Foo Identifier NUMFIDS-1: The last."),
+        ),
+    )
+    arrays = [f.array for f in spec.structures[0].fields if f.array]
+    assert {(a.counted_by, a.maximum) for a in arrays} == {("NUMFIDS", 2047)}
+
+
+def test_an_array_counted_by_a_0s_based_field_says_so():
+    """NP of NVM 1.3 Figure 117 is a 0's based value and counts "Rate Limiting Port
+    NP"; NUMP of Base 2.4 Figure 291 is 0's based too, and its last entry is
+    "Personality NUMP-1", a candidate erratum"""
+
+    spec = document_of(
+        figure_of(
+            117,
+            "Foo Port List",
+            ("Bytes", "Description"),
+            ("01:00", "Number of Ports (NP): How many. This is a 0's based value."),
+            ("07:02", "Reserved"),
+            ("15:08", "Foo Port 0: The first."),
+            ("...", ""),
+            ("8*NP + 15:8*NP + 8", "Foo Port NP: The last."),
+        ),
+        figure_of(
+            291,
+            "Foo Personality List",
+            ("Bytes", "Description"),
+            ("01:00", "Number of Personalities (NUMP): This is a 0's based value."),
+            ("07:02", "Reserved"),
+            ("15:08", "Personality 0: The first."),
+            ("...", ""),
+            ("8*NUMP + 7:8*NUMP", "Personality NUMP-1: The last."),
+        ),
+    )
+    ports, personalities = spec.structures
+    for structure, counter in ((ports, "NP"), (personalities, "NUMP")):
+        arrays = [f.array for f in structure.fields if f.array]
+        assert {(a.counted_by, a.counted_from_zero) for a in arrays} == {
+            (counter, True)
+        }
+    (erratum,) = [e for e in spec.errata if e.code == "range"]
+    assert (erratum.source.figure_nr, erratum.found) == (291, "Personality NUMP-1")
+
+
 def test_an_array_ending_in_a_formula_has_the_maximum_its_figure_s_text_states():
     """ZNS 1.5 Figure 47 gives the last Zone Identifier as "Zone Identifier
     NZID-1", at a formula; the paragraph before it says the log page holds

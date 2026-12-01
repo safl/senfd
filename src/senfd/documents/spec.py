@@ -335,7 +335,14 @@ class Array(Model):
     The acronym of the field of the structure that holds the number of entries, where
     the array has no count and the last entry names that field, as NZID of "Zone
     Identifier NZID-1" of the Changed Zone List of ZNS 1.5, or NUMENT of "SC Entry
-    NUMENT-1" of the Secondary Controller List of Base 2.4
+    NUMENT-1" of the Secondary Controller List of Base 2.4; or where the description
+    of that field gives the letter that names the last entry, as NUMZ of "Zone N", or
+    says that it is the number of the entries
+    """
+    counted_from_zero: bool = False
+    """
+    Whether the field 'counted_by' is a 0's based value, which holds the number of
+    entries minus one, as NP of the Rate Limiting Log Page of NVM 1.3
     """
 
 
@@ -2311,27 +2318,89 @@ def maxima_of(fields: List[Bits], mentions: List[str]) -> None:
             array.maximum = found.pop()
 
 
-def link_counts(fields: List[Bits]) -> None:
+def counter_of(name: str, entry: Bits, fields: List[Bits]) -> Optional[str]:
     """
-    Set 'counted_by' on the arrays of 'fields' that have no count, where the last entry
-    names one field of 'fields' by its acronym in place of its index, as NUMCIDS of
-    "Controller Identifier NUMCIDS-1"
+    The acronym of the one field of 'fields' that counts the entries of the array
+    'name', whose last entry is 'entry': the field the last entry names by its acronym
+    in place of its index, as NUMCIDS of "Controller Identifier NUMCIDS-1"; else the
+    field whose description gives the letter of the last entry, as "represented as M"
+    of NUMHENT for "Host Entry M", or that the last entry says the letter is the value
+    of, as "where N is the value of the NMED field"; else the field whose description
+    says it is the number of the entries, as "the number of Registrant data
+    structures" of REGSTRNT
     """
 
     acronyms = {f.acronym for f in fields if f.acronym}
+    words = (entry.name or "").replace(name, " ", 1)
+    named = set(re.findall(r"\b[A-Za-z][A-Za-z0-9]*\b", words)) & acronyms
+    if len(named) == 1:
+        return named.pop()
+    letter = re.fullmatch(r"\s*([A-Za-z])\s*", words)
+    if letter:
+        given = re.compile(rf"\brepresented as {letter[1]}\b", re.IGNORECASE)
+        named = {f.acronym for f in fields if f.acronym and given.search(f.description)}
+        valued = re.search(
+            rf"\bwhere {letter[1]} is the value of the (\w+) field\b",
+            entry.description,
+            re.IGNORECASE,
+        )
+        if not named and valued and valued[1] in acronyms:
+            named = {valued[1]}
+        if len(named) == 1:
+            return named.pop()
+    words_of = re.escape(name).replace("\\ ", r"\s+")
+    plural = (
+        words_of[:-1] + "(?:y|ies)" if name.endswith("y") else words_of + "(?:s|es)?"
+    )
+    counting = re.compile(rf"\bnumber of {plural}\b", re.IGNORECASE)
+    named = {
+        f.acronym
+        for f in fields
+        if f.acronym and f.array is None and counting.search(f.description)
+    }
+    return named.pop() if len(named) == 1 else None
+
+
+REGEX_ZEROS_BASED = re.compile(r"\b0(?:'s|’s)?[- ]based\b", re.IGNORECASE)
+
+
+def link_counts(fields: List[Bits], source: Source) -> List[Erratum]:
+    """
+    Set 'counted_by' on the arrays of 'fields' that have no count to the field that
+    counter_of() finds, and 'counted_from_zero' where that field is a 0's based value.
+    Returns the candidate errata of a last entry whose index takes the count to be the
+    number of entries, as "Personality NUMP-1" of Base 2.4 Figure 291, where NUMP is a
+    0's based value.
+    """
+
+    errata: List[Erratum] = []
     last: Dict[str, Bits] = {}
     for field in fields:
         if field.array is not None and field.array.count is None:
             last[field.array.name] = field
     for name, entry in last.items():
-        words = (entry.name or "").replace(name, " ", 1) if entry.name else ""
-        named = set(re.findall(r"\b[A-Za-z][A-Za-z0-9]*\b", words)) & acronyms
-        if len(named) != 1:
+        counter = counter_of(name, entry, fields)
+        if counter is None:
             continue
-        (counter,) = named
+        counting = next(f for f in fields if f.acronym == counter)
+        from_zero = bool(REGEX_ZEROS_BASED.search(counting.description))
         for field in fields:
             if field.array is not None and field.array.name == name:
                 field.array.counted_by = counter
+                field.array.counted_from_zero = from_zero
+        index = (entry.name or "").replace(name, " ", 1)
+        if from_zero and re.fullmatch(rf"\s*{re.escape(counter)}\s*-\s*1\s*", index):
+            errata.append(
+                Erratum(
+                    code="range",
+                    message=f"Field {entry.range} {entry.name}: the last of "
+                    f"{counter} entries, and {counter} is a 0's based value, "
+                    f"which counts {counter}+1",
+                    found=entry.name or "",
+                    source=source,
+                )
+            )
+    return errata
 
 
 def counted_by(entry: Bits, fields: List[Bits]) -> set:
@@ -2349,10 +2418,12 @@ def counted_by(entry: Bits, fields: List[Bits]) -> set:
     )
     named = set(re.findall(r"\b[A-Z][A-Z0-9]+\b", (last.name or "")[len(array.name) :]))
     return {
-        int(m[1])
+        int(m[1].replace(",", ""))
         for field in fields
         if field.acronym and field.acronym in named
-        for m in re.finditer(r"\bup to (\d+) entries\b", field.description)
+        for m in re.finditer(
+            r"\bup to (\d[\d,]*) (?:entries|[a-z]+s)\b", field.description
+        )
     }
 
 
@@ -2752,7 +2823,7 @@ def add_figure(document: SpecDocument, figure: NormalizedFigure, stem: str) -> N
         read[0].name, read[0].acronym = (name, acronym) if name else (acronym, None)
     fields, errata, unnamed = checked(read, None, source)
     maxima_of(fields, figure.mentions)
-    link_counts(fields)
+    counted = link_counts(fields, source)
     kind = subject.kind
     # A table whose rows name the structure or the CNS value of each field, for example
     # NVM 1.3 Figure 188, cites fields of other structures.
@@ -2765,7 +2836,7 @@ def add_figure(document: SpecDocument, figure: NormalizedFigure, stem: str) -> N
         errata = uncovered(fields, figure.layout.unit, source)
         errata += uncovered_entries(fields, figure.layout.unit, source)
         errata += misnumbered(fields, figure.layout.unit, source)
-    errata += shared_acronyms(fields, source)
+    errata += shared_acronyms(fields, source) + counted
     unit = figure.layout.unit
     if unit == "bits" and kind != "register" and unaligned(fields):
         unit = "bytes"

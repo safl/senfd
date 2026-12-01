@@ -101,8 +101,14 @@
                         }
                     ],
                     "default": null,
-                    "description": "The acronym of the field of the structure that holds the number of entries, where\nthe array has no count and the last entry names that field, as NZID of \"Zone\nIdentifier NZID-1\" of the Changed Zone List of ZNS 1.5, or NUMENT of \"SC Entry\nNUMENT-1\" of the Secondary Controller List of Base 2.4",
+                    "description": "The acronym of the field of the structure that holds the number of entries, where\nthe array has no count and the last entry names that field, as NZID of \"Zone\nIdentifier NZID-1\" of the Changed Zone List of ZNS 1.5, or NUMENT of \"SC Entry\nNUMENT-1\" of the Secondary Controller List of Base 2.4; or where the description\nof that field gives the letter that names the last entry, as NUMZ of \"Zone N\", or\nsays that it is the number of the entries",
                     "title": "Counted By"
+                },
+                "counted_from_zero": {
+                    "default": false,
+                    "description": "Whether the field 'counted_by' is a 0's based value, which holds the number of\nentries minus one, as NP of the Rate Limiting Log Page of NVM 1.3",
+                    "title": "Counted From Zero",
+                    "type": "boolean"
                 }
             },
             "required": [
