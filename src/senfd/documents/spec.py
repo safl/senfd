@@ -5195,7 +5195,10 @@ def link_structures(document: SpecDocument) -> None:
                 if alias(structures[key].title.split(" - ")[0]) == subject
                 and [alias(f.name or "") for f in structures[key].fields] != [subject]
             ]
-        if not found and field.array:
+        # An entry that cites a figure is laid out by that figure or by none
+        # found by name, as CQED0 of Base 2.4 Figure 435, "as defined in Figure
+        # 151", is not laid out by Figure 497, "Completion Queue Entry Dword 0"
+        if not found and field.array and not named:
             text = f" {alias(field.description).replace('_', ' ')} "
             found = [
                 key
@@ -5210,7 +5213,7 @@ def link_structures(document: SpecDocument) -> None:
             # An entry of no known size, as "Power Histogram Descriptor 0" at
             # "63+PHDS:64", is laid out by the one figure it cites
             found = [key for key in named if key in structures]
-        if not found and field.array:
+        if not found and field.array and not named:
             # The array is named as the structure is captioned, but for "Data
             # Structure", as "Registrant Data Structure" of Base 2.4 Figure 671
             name = alias(REGEX_DATA_STRUCTURE.sub("", field.array.name))
