@@ -2731,6 +2731,39 @@ def test_a_long_name_in_a_list_of_names_is_a_name():
     assert [e.name for e in sentences.entries] == ["Foo", None, None]
 
 
+def test_an_entry_citing_a_figure_is_not_laid_out_by_a_structure_it_names():
+    """CQED0 and CQED1 of Base 2.4 Figure 435 cite Figures 151 and 152, dwords of a
+    command, and name "Completion Queue Entry Dword 0", the caption of Figure 497"""
+
+    spec = document_of(
+        figure_of(
+            1,
+            "Pending Foo Data Structure",
+            ("Bytes", "Description"),
+            (
+                "03:00",
+                "Foo Queue Entry Dword 0 (FQED0): The contents of the Foo Queue "
+                "Entry Dword 0 as defined in Figure 3.",
+            ),
+            (
+                "07:04",
+                "Foo Queue Entry Dword 1 (FQED1): The contents of the Foo Queue "
+                "Entry Dword 1 as defined in Figure 4.",
+            ),
+        ),
+        figure_of(
+            2,
+            "Foo Queue Entry Dword 0",
+            ("Bits", "Description"),
+            ("31:01", "Reserved"),
+            ("00", "Foo Spin (FS): The spin."),
+        ),
+    )
+    entries = spec.structures[0].fields
+    assert [f.array is not None for f in entries] == [True, True]
+    assert [f.structure for f in entries] == [None, None]
+
+
 def test_an_array_whose_last_entry_names_a_field_is_counted_by_that_field():
     """The last entry of ZNS 1.5 Figure 47 is "Zone Identifier NZID-1", and NZID is a
     field of the figure; "Namespace Identifier N" of Base 2.4 Figure 140 names none"""
