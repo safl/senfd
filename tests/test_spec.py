@@ -5265,6 +5265,42 @@ def test_a_value_of_a_field_named_reserved_has_the_role_reserved():
     ]
 
 
+def test_a_value_another_column_names_reserved_has_the_role_reserved():
+    """As SZU of Base 2.4, Figure 48, which writes "Reserved" in the column
+    "Granularity", the form factors of MI 2.2, Figure 183, and 0h of CNTRLTYPE
+    of Base 2.4 Figure 338, "Reserved (controller type not reported)" """
+
+    spec = document_of(
+        figure_of(
+            7,
+            "Foo Settings",
+            ("Bytes", "Description"),
+            (
+                "00",
+                holding(
+                    "Foo Unit (FU): The unit.",
+                    table_of(
+                        ("Value", "Granularity", "Kind"),
+                        ("0h", "4 KiB", "Ding"),
+                        ("1h to Eh", "Reserved", ""),
+                        ("Fh", "Vendor Specific", "Vendor Specific"),
+                        ("10h", "Reserved", "Ding"),
+                        ("11h", "Reserved (foo not reported)", ""),
+                    ),
+                ),
+            ),
+        ),
+    )
+    (field,) = spec.structures[0].fields
+    assert [(v.value, v.role) for v in field.values] == [
+        ("0h", "field"),
+        ("1h to Eh", "reserved"),
+        ("Fh", "vendor_specific"),
+        ("10h", "field"),
+        ("11h", "reserved"),
+    ]
+
+
 def test_a_title_gives_the_name_owner_acronym_and_offset_of_a_structure():
     """A generator names a structure by its plain name or its acronym, as CC of "CC -
     Controller Configuration", PXDCAP2 of the PCIe register at "PXCAP + 24h" and CH
