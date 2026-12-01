@@ -2,7 +2,7 @@
   "meta": {
     "format": 8,
     "version": "0.26.0",
-    "senfd_sha256": "39ef3915dc55c0f8e993d343a87a0cdc2f264bc22abe33344728e1b65351d179",
+    "senfd_sha256": "639e9e5142fa1548fb5b6adde4338be96c782add5157b28d05c5c77991961b1c",
     "stem": "merged",
     "name": null,
     "key": null,
@@ -10,7 +10,7 @@
     "file": null,
     "sha256": null,
     "input_sha256": "6f8e554fcbc5f5691ef0be2d307d0be9360e4655586ac76c3f9bb30640c54cf9",
-    "combined_sha256": "a8dcd108919cda25a885f2ffe8ba088fd0f10ae50b4a409a64d5ca386a6fdf09"
+    "combined_sha256": "b754d26f6ab051885a22c3b053070241bd07052f586fe3e866c5170804fdac77"
   },
   "command_sets": {
     "foobar": {
@@ -644,7 +644,39 @@
               "selected_when": null,
               "qualifier": null,
               "refines": null,
-              "fields": [],
+              "fields": [
+                {
+                  "name": "Ring Tail",
+                  "acronym": "RTL",
+                  "upper": 63,
+                  "lower": 0,
+                  "range": "64:00",
+                  "description": "",
+                  "section": null,
+                  "elided": false,
+                  "columns": {},
+                  "union": null,
+                  "alternative": null,
+                  "placements": [],
+                  "byte_order": null,
+                  "encoding": null,
+                  "encoding_from": null,
+                  "byte_order_from": null,
+                  "footnotes": [],
+                  "values": [],
+                  "unit": "bits",
+                  "role": "field",
+                  "kind": "span",
+                  "formula": null,
+                  "width": 64,
+                  "fields": [],
+                  "values_in": null,
+                  "cases": [],
+                  "array": null,
+                  "part": null,
+                  "structure": null
+                }
+              ],
               "source": {
                 "document": "example",
                 "figure_nr": 18,
@@ -759,7 +791,9 @@
           "status_codes": [],
           "uses": [
             "CDW10",
-            "CDW11"
+            "CDW11",
+            "CDW14",
+            "CDW15"
           ],
           "uses_stated": false,
           "delegated": [],
@@ -3250,7 +3284,39 @@
         "selected_when": null,
         "qualifier": null,
         "refines": null,
-        "fields": [],
+        "fields": [
+          {
+            "name": "Ring Tail",
+            "acronym": "RTL",
+            "upper": 63,
+            "lower": 0,
+            "range": "64:00",
+            "description": "",
+            "section": null,
+            "elided": false,
+            "columns": {},
+            "union": null,
+            "alternative": null,
+            "placements": [],
+            "byte_order": null,
+            "encoding": null,
+            "encoding_from": null,
+            "byte_order_from": null,
+            "footnotes": [],
+            "values": [],
+            "unit": "bits",
+            "role": "field",
+            "kind": "span",
+            "formula": null,
+            "width": 64,
+            "fields": [],
+            "values_in": null,
+            "cases": [],
+            "array": null,
+            "part": null,
+            "structure": null
+          }
+        ],
         "source": {
           "document": "example",
           "figure_nr": 18,
@@ -11893,7 +11959,7 @@
     "example": {
       "format": 8,
       "version": "0.26.0",
-      "senfd_sha256": "39ef3915dc55c0f8e993d343a87a0cdc2f264bc22abe33344728e1b65351d179",
+      "senfd_sha256": "639e9e5142fa1548fb5b6adde4338be96c782add5157b28d05c5c77991961b1c",
       "stem": "example",
       "name": null,
       "key": null,
@@ -11906,7 +11972,7 @@
     "invalid": {
       "format": 8,
       "version": "0.26.0",
-      "senfd_sha256": "39ef3915dc55c0f8e993d343a87a0cdc2f264bc22abe33344728e1b65351d179",
+      "senfd_sha256": "639e9e5142fa1548fb5b6adde4338be96c782add5157b28d05c5c77991961b1c",
       "stem": "invalid",
       "name": null,
       "key": null,

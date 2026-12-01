@@ -9,7 +9,39 @@
       "selected_when": null,
       "qualifier": null,
       "refines": null,
-      "fields": [],
+      "fields": [
+        {
+          "name": "Ring Tail",
+          "acronym": "RTL",
+          "upper": 63,
+          "lower": 0,
+          "range": "64:00",
+          "description": "",
+          "section": null,
+          "elided": false,
+          "columns": {},
+          "union": null,
+          "alternative": null,
+          "placements": [],
+          "byte_order": null,
+          "encoding": null,
+          "encoding_from": null,
+          "byte_order_from": null,
+          "footnotes": [],
+          "values": [],
+          "unit": "bits",
+          "role": "field",
+          "kind": "span",
+          "formula": null,
+          "width": 64,
+          "fields": [],
+          "values_in": null,
+          "cases": [],
+          "array": null,
+          "part": null,
+          "structure": null
+        }
+      ],
       "source": {
         "document": "example",
         "figure_nr": 18,
@@ -124,7 +156,9 @@
   "status_codes": [],
   "uses": [
     "CDW10",
-    "CDW11"
+    "CDW11",
+    "CDW14",
+    "CDW15"
   ],
   "uses_stated": false,
   "delegated": [],

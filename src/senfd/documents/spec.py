@@ -1490,6 +1490,25 @@ POINTERS = {"metadata_pointer": (4, 5), "data_pointer": (6, 9)}
 REGEX_ACRONYM = re.compile(r"^[A-Za-z0-9]+(?:[-_/.][A-Za-z0-9]+)*$")
 
 
+def one_beyond(
+    unit: senfd.ranges.Unit, text: str, width: Optional[int]
+) -> Optional[senfd.ranges.Range]:
+    """The span of 'text' ending at the last of 'width' bits, where 'text' gives
+    one bit more, its upper bound the bit 'width'; None of other text"""
+
+    if width is None:
+        return None
+    try:
+        rng = senfd.ranges.parse(unit, text)
+    except senfd.ranges.RangeError:
+        return None
+    if unit != "bits" or rng.kind != "span" or rng.upper != width:
+        return None
+    assert rng.lower is not None
+    upper = width - 1
+    return rng.model_copy(update={"upper": upper, "width": upper - rng.lower + 1})
+
+
 def checked(
     fields: List[ReadBits],
     width: Optional[int],
@@ -1528,15 +1547,22 @@ def checked(
             except senfd.ranges.RangeError as exc:
                 # A ")" that closes no "(" is an erratum, for example in
                 # "(NUMENT-1)*32+63)" of Base 2.4 Figure 361, and the range is read
-                # without it.
+                # without it. An upper bound one bit beyond what holds it is an
+                # erratum too, as "64:00" of the two dwords of CP 1.3 Figure 42,
+                # and the range is read as ending at the last bit.
+                fitted = one_beyond(field.unit, field.range, width)
                 closed = unopened(field.range)
-                if closed == field.range:
+                if fitted is not None:
+                    rng = fitted
+                elif closed == field.range:
                     raise
-                rng = senfd.ranges.parse(field.unit, closed, width)
+                else:
+                    rng = senfd.ranges.parse(field.unit, closed, width)
+                said = f"{exc} of {of}" if exc.code == "range-outside" else str(exc)
                 errata.append(
                     Erratum(
                         code=exc.code,
-                        message=f"Field {what}: {exc}",
+                        message=f"Field {what}: {said}",
                         found=field.range,
                         source=source,
                     )
@@ -2355,7 +2381,7 @@ def misnumbered(fields: List[Bits], unit: str, source: Source) -> List[Erratum]:
     bytes, and the descriptor of another width than the others is an erratum. Where the
     formula of the last field gives a width, the fields of another width than that one
     are errata. NVM 1.3 Figure 134 is 4097 bytes, and its last field is "4096:768
-    Reserved".
+    Reserved"; that field is then made to end at byte 4095.
     """
 
     errata: List[Erratum] = []
@@ -2401,6 +2427,11 @@ def misnumbered(fields: List[Bits], unit: str, source: Source) -> List[Erratum]:
                 source=source,
             )
         )
+        # The size the erratum names is the size of the layout
+        assert last.lower is not None and last.upper is not None
+        if last.upper > last.lower:
+            last.upper -= 1
+            last.width = last.upper - last.lower + 1
     return errata
 
 

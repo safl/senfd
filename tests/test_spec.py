@@ -762,9 +762,10 @@ def test_values_that_are_not_what_they_must_be_are_errata_not_model(tmp_path):
     assert ("gap", ", ".join(str(b) for b in range(8))) in errata
     assert not [e for e in spec.errata if e.found == "80h to FFh"]
 
-    # The field beyond its dwords is not in the model, the bad acronym is not
+    # The field one bit beyond its dwords ends at their last bit, the bad
+    # acronym is not in the model
     (cdw14,) = [d for d in ring.sqe if d.lower == 14]
-    assert cdw14.fields == []
+    assert [(f.acronym, f.upper, f.lower) for f in cdw14.fields] == [("RTL", 63, 0)]
     (cdw11,) = [d for d in ring.sqe if d.lower == 11]
     assert [(f.name, f.acronym) for f in cdw11.fields] == [("Ring Mode", None)]
     assert "zing" not in spec.command_sets["foobar"].commands
@@ -1174,7 +1175,8 @@ def test_bits_nested_in_a_formula_of_bytes_lie_within_its_width():
     assert [e.message for e in errata] == [
         "Field 16:00 Wide: bit 16 beyond the 16 bits of bytes (n*2)+1:(n*2)"
     ]
-    assert kept[0].fields == []
+    # One bit beyond, the field ends at the last bit
+    assert [(f.upper, f.lower) for f in kept[0].fields] == [(15, 0)]
 
 
 def test_bytes_of_no_field_between_two_fields_are_a_gap_unless_rows_are_left_out():
@@ -3803,6 +3805,34 @@ def test_a_numbered_field_of_another_width_and_a_size_past_a_power_of_two_are_er
         (e.source.figure_nr, e.found) for e in spec.errata if e.code == "range"
     )
     assert found == [(11, "64:32"), (134, "4096:768")]
+    # The layout is the 4096 bytes the erratum names
+    last = spec.structures[1].fields[-1]
+    assert (last.range, last.upper, last.lower, last.width) == (
+        "4096:768",
+        4095,
+        768,
+        3328,
+    )
+    assert spec.structures[1].size == 4096
+
+
+def test_a_range_one_bit_past_its_dwords_ends_at_their_last_bit():
+    """CP 1.3 Figure 42 gives the identifier in Command Dwords 12 and 13 the bits
+    "64:00"; the field is kept, at bits 63:00, and the range an erratum"""
+
+    spec = document_of(
+        figure_of(
+            42,
+            "Foo Load - Command Dword 12, Command Dword 13",
+            ("Bits", "Description"),
+            ("64:00", "Foo Identifier (FID): The identifier."),
+        ),
+    )
+    (erratum,) = [e for e in spec.errata if e.code == "range-outside"]
+    assert erratum.found == "64:00"
+    (dwords,) = [d for ds in spec.dwords.values() for d in ds]
+    (field,) = dwords.fields
+    assert (field.acronym, field.upper, field.lower, field.width) == ("FID", 63, 0, 64)
 
 
 def test_a_layout_of_another_kind_from_byte_0_has_its_gaps_reported():
