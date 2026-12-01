@@ -132,6 +132,10 @@ OPEN = re.compile(
     r"…|note\s*\d+)$"
 )
 
+# An open text in a bound, as "Variable" of "Variable:12" or "Variable+1",
+# leaves the range open: it names no value that a formula could count with
+OPEN_TERM = re.compile(r"\b(?:variable|impl spec)\b", re.IGNORECASE)
+
 
 def tokens(text: str) -> Iterator[Tuple[str, str]]:
     """The tokens of 'text', each its kind and its text"""
@@ -234,7 +238,7 @@ def parse(unit: Unit, text: str, holds: Optional[int] = None) -> Range:
     text = " ".join(text.split())
     if not text:
         raise RangeError("range", "there is no range")
-    if OPEN.match(text.lower()):
+    if OPEN.match(text.lower()) or OPEN_TERM.search(text):
         return Range(unit=unit, text=text, kind="open")
 
     bounds = [FOOTNOTE.sub("", bound) for bound in text.split(":")]

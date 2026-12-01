@@ -23,7 +23,6 @@ def test_a_formula_is_written_plainly_with_its_width_where_its_bounds_give_it():
     assert parse("bytes", "TEL - 1: TEL - (EXATLEN + 4)").width is None
     assert parse("bytes", "BPSZ*128 KiB + 15:16").formula == "131072*BPSZ + 15:16"
     assert parse("bytes", "(Dword Count * 4)+3:4").formula == "4*Dword Count + 3:4"
-    assert parse("bytes", "Impl Spec: 06").formula == "Impl Spec:6"
 
 
 def test_a_footnote_marker_after_a_bound_is_no_term_of_it():
@@ -36,6 +35,17 @@ def test_a_footnote_marker_after_a_bound_is_no_term_of_it():
 
 @pytest.mark.parametrize("text", ["n/a", "Impl Spec", "Variable Sized", "NOTE 1"])
 def test_a_range_the_figure_leaves_open_is_open(text):
+    rng = parse("bytes", text)
+    assert (rng.kind, rng.upper, rng.lower, rng.formula) == ("open", None, None, None)
+
+
+@pytest.mark.parametrize(
+    "text", ["Variable:12", "Impl Spec: 08", "Variable: (N+1)*4+16", "Variable+N"]
+)
+def test_a_range_a_bound_of_leaves_open_is_open(text):
+    """As "Variable:12" of Base 2.4, Figure 256, and "Impl Spec: 08" of MI 2.2,
+    Figure 177: "Variable" and "Impl Spec" name no value a formula counts with"""
+
     rng = parse("bytes", text)
     assert (rng.kind, rng.upper, rng.lower, rng.formula) == ("open", None, None, None)
 
