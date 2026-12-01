@@ -2347,6 +2347,59 @@ def test_a_figure_of_a_feature_section_goes_to_the_feature_not_the_command():
     assert document.unassigned == {}
 
 
+def test_the_section_of_a_feature_names_it_and_another_name_is_an_erratum():
+    """Base 2.4 Figure 32 names feature 06h "Volatile Write Cached", and the
+    section that defines it, "Volatile Write Cache (Feature Identifier 06h)",
+    and the tables after it name it "Volatile Write Cache" """
+
+    from senfd.documents.spec import Dwords, Entry, Source, Values, resolve
+
+    def source(figure_nr, section_title):
+        return Source(
+            document="example",
+            figure_nr=figure_nr,
+            section="1.1",
+            section_title=section_title,
+        )
+
+    document = SpecDocument()
+    document.dwords = {
+        "foo_cache": [
+            Dwords(
+                lower=11,
+                upper=11,
+                source=source(3, "Foo Cache (Feature Identifier 06h)"),
+            )
+        ]
+    }
+    document.values = [
+        Values(
+            kind="feature_identifiers",
+            name="Feature Requirements",
+            columns=["identifier", "feature_name"],
+            source=source(1, "Feature Requirements"),
+            entries=[Entry(value="06h", name="Foo Cached")],
+        ),
+        Values(
+            kind="feature_identifiers",
+            name="Feature Identifiers",
+            columns=["identifier", "feature_name"],
+            source=source(2, "Feature Identifiers"),
+            entries=[Entry(value="06h", name="Foo Cache")],
+        ),
+    ]
+    resolve(document)
+
+    assert list(document.features) == ["foo_cache"]
+    feature = document.features["foo_cache"]
+    assert (feature.name, [d.source.figure_nr for d in feature.sqe]) == (
+        "Foo Cache",
+        [3],
+    )
+    (erratum,) = [e for e in document.errata if e.code == "name"]
+    assert (erratum.found, erratum.source.figure_nr) == ("Foo Cached", 1)
+
+
 def test_a_footnote_marker_after_the_last_sentence_is_a_footnote():
     """Base 2.4 marks footnote 7 on CNS descriptions, as "... processing the
     command.7", and footnote 1 on fields of Format NVM, as "... specific
