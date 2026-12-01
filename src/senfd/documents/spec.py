@@ -3658,9 +3658,12 @@ def is_aside(text: str, name: str) -> bool:
     requested", and text with two words in lower case is prose. After a name of words, a
     detail of numbers and symbols is an aside, for example "802.3 + TCP/IP" after
     NVMe/TCP in Boot 1.4 Figure 8. "Controller scope" and "Optional" qualify the name
-    and are part of it. "(2 * (4 << CAP.DSTRD))" after "03h +" is part of a formula.
+    and are part of it, as a version does, as "v1" of "RoCE (v1)" in RDMA 1.3 Figure
+    3. "(2 * (4 << CAP.DSTRD))" after "03h +" is part of a formula.
     """
 
+    if re.fullmatch(r"v\d+(?:\.\d+)*", text):
+        return False
     return (
         text.startswith(("i.e.,", "e.g.,", "refer to"))
         or sum(w[:1].islower() for w in re.split(r"[\s/]+", text)) >= 2

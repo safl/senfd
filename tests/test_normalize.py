@@ -91,6 +91,18 @@ def test_an_aside_in_parentheses_after_the_acronym_is_of_the_description():
     )
 
 
+def test_a_colon_between_the_name_and_the_acronym_is_read_past():
+    """As RDMA 1.3, Figure 3 and Base 2.4, Figure 432 write some fields,
+    "Name: (ACRONYM): description", a colon before the acronym too"""
+
+    assert parse_field_description("Foo QP Type: (FOO_QPT): The type.") == (
+        "Foo QP Type",
+        "FOO_QPT",
+        "The type.",
+    )
+    assert parse_field_description("Foo Count: (see below) more")[1] is None
+
+
 def test_a_caption_is_parsed_for_its_subject():
     subject = parse_caption("Ding - Command Dword 11 if Foo Mode is set")
     assert (subject.kind, subject.name, subject.lower, subject.condition) == (
@@ -326,6 +338,7 @@ def test_words_in_parentheses_after_the_name_of_an_entry_are_no_acronym():
             ("08h", "Foo tag (Foo Tag)"),
             ("0Ch", "Foo Status (FSTS)"),
             ("10h", "Foo Type (Foo-Type)"),
+            ("14h", "FooCE (v1)"),
         ),
         ["start", "name"],
         [],
@@ -338,6 +351,7 @@ def test_words_in_parentheses_after_the_name_of_an_entry_are_no_acronym():
         ("Foo tag (Foo Tag)", None),
         ("Foo Status", "FSTS"),
         ("Foo Type", "Foo-Type"),
+        ("FooCE (v1)", None),
     ]
 
     described = parse_entries(
