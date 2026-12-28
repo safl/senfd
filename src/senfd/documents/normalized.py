@@ -495,7 +495,7 @@ def parse_layout(
             continue
         siblings = [other for other in layout.fields if other is not field]
         for table in tables:
-            cases = parse_cases(table, siblings, diagnostics)
+            cases = parse_cases(table, field, siblings, diagnostics)
             if cases:
                 field.cases += cases
             else:
@@ -624,15 +624,53 @@ def is_value_column(column: str) -> bool:
 REGEX_OTHERWISE = re.compile(r"^all other(?:s| values)?$", flags=re.IGNORECASE)
 
 
+# A header that names a field by its acronym as the field whose values the column holds,
+# for example "PIT Value", "OTYP Field Value", "CSEL field" or "DTYP Value" with a
+# footnote marker
+REGEX_VALUE_OF = re.compile(
+    r"^(?P<acronym>[A-Z][A-Z0-9]+) (?i:field value|value|field)\s*[¹²³⁴-⁹]*$"
+)
+# More than one code in a cell, for example "00h, 01h, 08h, and 09h"
+REGEX_CODE_LIST = re.compile(
+    r"^[0-9A-F]+[hb](?:(?:,|,? and|,? or) [0-9A-F]+[hb])+$",
+)
+
+
+def selector_of(
+    header: str, field: LayoutField, others: List[LayoutField]
+) -> Optional[str]:
+    """
+    The name of the field that controls 'field' where 'header', the header of the first
+    column of a table in the cell of 'field', names one: the name or the acronym of one
+    of 'others', the other fields of the layout, or the acronym of a field whose values
+    the column holds, for example PIT of "PIT Value" for PID, also where that field is
+    in another figure. The acronym of 'field' itself, for example BIR of "BIR Value" for
+    TBIR of PCIe 1.4 Figure 45, names no other field.
+    """
+
+    names = {slug(n) for other in others for n in (other.name, other.acronym) if n}
+    if slug(header) in names:
+        return header
+    match = REGEX_VALUE_OF.match(header)
+    if match and not (field.acronym or "").endswith(match["acronym"]):
+        return match["acronym"]
+    return None
+
+
 def parse_cases(
-    table: Table, others: List[LayoutField], diagnostics: List[Diagnostic]
+    table: Table,
+    field: LayoutField,
+    others: List[LayoutField],
+    diagnostics: List[Diagnostic],
 ) -> List[LayoutCase]:
     """
-    The cases in 'table', a table in the cell of a field. A table of cases has
-    two columns, and its first column is headed by the name of one of
-    'others', the other fields of the layout, for example "Zone Receive
-    Action". Each row gives the meaning of the field while that other field
-    has the value that the row names. A row whose second cell is merged with
+    The cases in 'table', a table in the cell of 'field'. A table of cases has
+    two columns, and the header of its first column names another field, as
+    selector_of() decides, for example "Zone Receive Action" or "PIT Value".
+    Each row gives the meaning of the field while that other field has the
+    value, or one of the values, that the row names. A second column of the
+    minimum or the maximum of the field, for example "Maximum Value" of DLEN in
+    MI 2.2 Figure 109, describes the case. A row whose second cell is merged with
     the cell above adds a value to the case above it. The row "All other
     values" is the case for every value that no row names. The result is
     empty when 'table' is not a table of cases.
@@ -640,15 +678,14 @@ def parse_cases(
 
     idx, headers, grid, _ = find_header(table.rows)
     columns = unique(grid)
-    names = {slug(n) for other in others for n in (other.name, other.acronym) if n}
-    if (
-        idx is None
-        or len(columns) != 2
-        or slug(normalize_text(headers[0])) not in names
-    ):
+    if idx is None or len(columns) != 2:
+        return []
+    selector = selector_of(normalize_text(headers[0]), field, others)
+    if selector is None:
         return []
 
     cases: List[LayoutCase] = []
+    bound = columns[1] in ("minimum_value", "maximum_value")
     for row in table.rows[idx + 1 :]:
         values = values_of(row, grid)
         if values is None or values.spans != 2:
@@ -657,17 +694,22 @@ def parse_cases(
             )
             continue
         named = normalize_text(values.texts.get(columns[0], ""))
+        codes = [named] if named else []
+        if REGEX_CODE_LIST.match(named):
+            codes = re.findall(r"[0-9A-F]+[hb]", named)
         cells = values.cells.get(columns[1], [])
         if cases and cells and all(cell.merged == "up" for cell in cells):
-            cases[-1].when += [named] if named else []
+            cases[-1].when += codes
             continue
-        name, acronym, description = parse_field_description(
-            values.texts.get(columns[1], "")
-        )
+        text = values.texts.get(columns[1], "")
+        name, acronym, description = parse_field_description(text)
+        if bound:
+            name, acronym = None, None
+            description = f"{normalize_text(headers[-1])}: {normalize_text(text)}"
         otherwise = bool(REGEX_OTHERWISE.match(named))
         case = LayoutCase(
-            selector=normalize_text(headers[0]),
-            when=[] if otherwise or not named else [named],
+            selector=selector,
+            when=[] if otherwise else codes,
             otherwise=otherwise,
             name=name,
             acronym=acronym,
