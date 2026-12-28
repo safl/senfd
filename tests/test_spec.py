@@ -5084,6 +5084,56 @@ def test_an_encoding_and_a_byte_order_are_taken_where_the_text_states_them():
     assert fields[("Base", "FOPC")].byte_order is None
 
 
+def test_a_log_page_has_the_source_of_the_document_that_lays_it_out():
+    """
+    MI 2.2 Figure 144 and SLM 1.3 Figure 5 list log page 85h, no table of log page
+    identifiers does, and SLM 1.3 lays the log page out. The log page has the source,
+    the columns and the footnotes of SLM 1.3, and the columns that only MI 2.2 has. A
+    log page of a table of identifiers keeps the source of that table.
+    """
+
+    from senfd.documents.spec import merge
+
+    summary = document_of(
+        figure_of(
+            144,
+            "Management Endpoint - Log Page Support",
+            ("Log Page Name", "Log Page Identifier", "I/O", "NVMe Enclosure"),
+            ("Foo Namespaces", "85h", "Refer to the Foo Specification", "O"),
+            ("Bar List", "86h", "Refer to the Foo Specification", "O"),
+        ),
+        stem="A Management Specification",
+    )
+    support = figure_of(
+        5,
+        "Foo Log Page Support",
+        ("Log Page Name", "Log Page Identifier", "I/O", "Reference"),
+        ("Foo Namespaces", "85h", "M", "4.1"),
+        ("Bar List", "86h", "P", "4.2"),
+    )
+    identifiers = figure_of(
+        25,
+        "Get Log Page - Log Page Identifiers",
+        ("Log Page Identifier", "Scope", "Log Page Name", "Reference Section"),
+        ("86h", "Controller", "Bar List", "4.2"),
+    )
+    layout = figure_of(
+        26,
+        "Foo Namespaces Log Page",
+        ("Bytes", "Description"),
+        ("00", "Foo (FOO): The foo."),
+    )
+    layout.section = "4.1"
+    defining = document_of(support, identifiers, layout, stem="Foo Specification")
+
+    pages = {p.identifier: p for p in merge([summary, defining]).log_pages.values()}
+    foo, bar = pages[0x85], pages[0x86]
+    assert (foo.source.document, foo.source.figure_nr) == ("Foo Specification", 5)
+    assert foo.columns == {"io": "M", "reference": "4.1", "nvme_enclosure": "O"}
+    assert foo.structure.source.figure_nr == 26
+    assert (bar.source.document, bar.source.figure_nr) == ("Foo Specification", 25)
+
+
 def test_a_value_is_named_by_its_definition_column_or_sentence_and_the_name_tidied():
     """
     AET 000b of Base 2.4 refers to Figure 153, not to a section, and is named "Error
