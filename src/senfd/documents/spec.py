@@ -2322,7 +2322,8 @@ def counter_of(name: str, entry: Bits, fields: List[Bits]) -> Optional[str]:
     """
     The acronym of the one field of 'fields' that counts the entries of the array
     'name', whose last entry is 'entry': the field the last entry names by its acronym
-    in place of its index, as NUMCIDS of "Controller Identifier NUMCIDS-1"; else the
+    in place of its index, as NUMCIDS of "Controller Identifier NUMCIDS-1", or by its
+    acronym of one letter in the other case, as N of "Addressable Namespace n"; else the
     field whose description gives the letter of the last entry, as "represented as M"
     of NUMHENT for "Host Entry M", or that the last entry says the letter is the value
     of, as "where N is the value of the NMED field"; else the field whose description
@@ -2337,6 +2338,8 @@ def counter_of(name: str, entry: Bits, fields: List[Bits]) -> Optional[str]:
         return named.pop()
     letter = re.fullmatch(r"\s*([A-Za-z])\s*", words)
     if letter:
+        if letter[1].upper() in acronyms:
+            return letter[1].upper()
         given = re.compile(rf"\brepresented as {letter[1]}\b", re.IGNORECASE)
         named = {f.acronym for f in fields if f.acronym and given.search(f.description)}
         valued = re.search(
