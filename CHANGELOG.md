@@ -10,6 +10,18 @@ lands on `main`, `.github/workflows/release.yml` checks both, takes the build
 that the pull request's checks tested, publishes it to PyPI, tags it, and
 creates the GitHub release. Release tags are not pushed by hand.
 
+## 0.27.1
+
+A table that defines a field for each value of another field gives the
+`cases` of the field. Eight fields had the values of the other field as their
+own `values`: PID of CP 1.3 Figures 27 and 42, by PIT; EEID and UEID of Base
+2.4 Figure 257, by OTYP; CSS of Figure 366, by CSEL; DLEN of MI 2.2 Figures
+109 and 111, by DFORMAT; and CTRLID of Figure 112, by DTYP.
+
+`selector_in` of a case also gives the figure of another command dword that
+has the controlling field, as CP 1.3 Figure 40 for PIT of PID in Figure 42.
+The format of the data model is still 9.
+
 ## 0.27.0
 
 The data model names more values, links fewer figures wrongly, and gives the
