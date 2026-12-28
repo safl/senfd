@@ -5572,7 +5572,10 @@ def link_selectors(document: SpecDocument) -> None:
     """
     Set 'selector_in' on each case whose controlling field is no field of
     its figure, but of the structure that a field of its figure links to, by
-    the name the field's description gives it, as "CDW0.PSDT"
+    the name the field's description gives it, as "CDW0.PSDT"; or of other
+    dwords of the same command, as PIT of CP 1.3 Figure 40 for PID of Figure
+    42, where one figure of the command has a field of that acronym, whose
+    values then give the numbers of the values of the case
     """
 
     structures = {
@@ -5612,6 +5615,21 @@ def link_selectors(document: SpecDocument) -> None:
 
     for structure in document.structures:
         link(structure.fields, structure.fields)
+
+    def link_dwords(described: List[Dwords]) -> None:
+        for dwords in described:
+            for field in all_fields(dwords.fields):
+                for case in field.cases:
+                    if case.selector_in or named(dwords.fields, case.selector):
+                        continue
+                    holders = [d for d in described if named(d.fields, case.selector)]
+                    if len(holders) == 1:
+                        case.selector_in = holders[0].source
+                        decide(case, holders[0].fields)
+
+    for command_set in document.command_sets.values():
+        for command in command_set.commands.values():
+            link_dwords(command.sqe)
 
 
 def affected(text: str) -> List[str]:

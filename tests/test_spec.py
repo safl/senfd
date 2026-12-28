@@ -1909,6 +1909,102 @@ def foo_receive():
     )
 
 
+def test_a_table_headed_by_the_value_of_another_field_gives_the_cases():
+    """
+    The table of PID in CP 1.3 Figure 42 is headed "PIT Value", and PIT is a field of
+    Figure 40, another dword of the command. The rows are cases of PID and not values of
+    PID. CSS of Base 2.4 Figure 366 names the values of CSEL of Figure 365 in place of
+    their codes. EEID of Figure 257 is headed "OTYP Field Value" and lists more than one
+    code in a row, and DLEN of MI 2.2 Figure 109 has its maximum by DFORMAT. BIR of
+    TBIR in PCIe 1.4 Figure 45 is the field itself, and its rows are values.
+    """
+
+    from senfd.documents.spec import merge
+
+    def field(text, *rows):
+        return holding(text, table_of(*rows))
+
+    opcodes = figure_of(
+        1,
+        "Opcodes for Admin Commands",
+        ("Opcode", "Command"),
+        ("85h", "Foo Load"),
+    )
+    control = figure_of(
+        40,
+        "Foo Load \u2013 Command Dword 10",
+        ("Bits", "Description"),
+        (
+            "31:28",
+            field(
+                "Foo Identifier Type (FIT):",
+                ("Value", "Definition"),
+                ("000b", "Not used"),
+                ("001b", "Unique"),
+            ),
+        ),
+        (
+            "27:24",
+            field("Foo Offset (TFOR):", ("FOR Value", "BAR Offset"), ("0h", "10h")),
+        ),
+        ("23:00", "Reserved"),
+    )
+    identifier = figure_of(
+        42,
+        "Foo Load \u2013 Command Dword 12",
+        ("Bits", "Description"),
+        (
+            "31:16",
+            field(
+                "Foo Identifier (FID):",
+                ("FIT Value", "Foo Identifier Definition"),
+                ("000b", "Reserved"),
+                ("001b", "Foo Unique ID (FUID): The unique identifier."),
+                ("All Others", "Reserved"),
+            ),
+        ),
+        (
+            "15:08",
+            field(
+                "Foo Specific (FSP):",
+                ("FIT field", "Definition"),
+                ("Unique", "Foo Index: The index."),
+            ),
+        ),
+        (
+            "07:00",
+            field(
+                "Foo Length (FLEN):",
+                ("FIT Field Value", "Maximum Value"),
+                ("00h, 01h, and 04h", "4 KiB"),
+            ),
+        ),
+    )
+    spec = merge([document_of(opcodes, control, identifier)])
+    (command,) = spec.command_sets["admin"].commands.values()
+    fields = {f.acronym: f for dwords in command.sqe for f in dwords.fields}
+
+    by_code, by_name, bounded = (fields[a] for a in ("FID", "FSP", "FLEN"))
+    assert [f.values for f in (by_code, by_name, bounded)] == [[], [], []]
+    assert [
+        ([w.value for w in c.when], c.otherwise, c.name, c.acronym, c.role)
+        for c in by_code.cases
+    ] == [
+        ([0], False, "Reserved", None, "reserved"),
+        ([1], False, "Foo Unique ID", "FUID", "field"),
+        ([], True, "Reserved", None, "reserved"),
+    ]
+    assert {(c.selector, c.selector_in.figure_nr) for c in by_code.cases} == {
+        ("FIT", 40)
+    }
+    assert [w.value for w in by_name.cases[0].when] == [1]
+    (bound,) = bounded.cases
+    assert [w.value for w in bound.when] == [0, 1, 4]
+    assert (bound.name, bound.description) == (None, "Maximum Value: 4 KiB")
+    assert fields["TFOR"].cases == []
+    assert [v.value for v in fields["TFOR"].values] == ["0h"]
+
+
 def test_a_table_headed_by_another_field_gives_the_cases():
     """ZRAS of Zone Management Receive is the Reporting Options, with their
     values, when ZRA is Report Zones or Extended Report Zones, and reserved
