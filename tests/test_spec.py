@@ -5297,6 +5297,46 @@ def test_a_field_is_linked_to_the_layout_of_its_bits_in_the_section_it_cites():
     assert fields["FID"].structure is None
 
 
+def test_a_value_is_named_by_what_its_definition_says_is_used():
+    """
+    DESFMT 4h of SLM 1.3 Figure 11 is defined as "Source Range Entries Copy Descriptor
+    Format 4h is used. Refer to Figure 12 ...", and that of NVM 1.3 Figure 35 has the
+    reference in a parenthesis. A sentence about "This field" names no value, and
+    neither does a name that two values have.
+    """
+
+    from senfd.documents.spec import Entry, Source, Values, tidy_value_names
+
+    document = SpecDocument()
+    document.values = [
+        Values(
+            kind="other",
+            name="Foo",
+            columns=[],
+            entries=[Entry(value=f"{n}h", description=d) for n, d in enumerate(texts)],
+            source=Source(document="Foo", figure_nr=11),
+        )
+        for texts in (
+            [
+                "Foo Format 0h is used (refer to Figure 40).",
+                "Foo Format 1h is used. Refer to Figure 12 for the format.",
+                "Foo Format 2h is used.",
+                "This field is used. Refer to Figure 13 for the format.",
+            ],
+            ["The Foo is used.", "Foo Format is used.", "Foo Format is used. Twice."],
+        )
+    ]
+    tidy_value_names(document)
+    named, unnamed = (values.entries for values in document.values)
+    assert [(e.name, e.description) for e in named] == [
+        ("Foo Format 0h", "Refer to Figure 40"),
+        ("Foo Format 1h", "Refer to Figure 12 for the format."),
+        ("Foo Format 2h", ""),
+        (None, "This field is used. Refer to Figure 13 for the format."),
+    ]
+    assert [e.name for e in unnamed] == [None, None, None]
+
+
 def test_an_operation_is_of_a_feature_or_selected_by_a_column_and_named_by_its_csi():
     """
     Base 2.4 lays out the dwords of the Lockdown Persistence Personality, "(Personality
