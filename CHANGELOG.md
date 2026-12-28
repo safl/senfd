@@ -10,6 +10,56 @@ lands on `main`, `.github/workflows/release.yml` checks both, takes the build
 that the pull request's checks tested, publishes it to PyPI, tags it, and
 creates the GitHub release. Release tags are not pushed by hand.
 
+## 0.27.0
+
+The data model names more values, links fewer figures wrongly, and gives the
+count of more arrays. The format of the data model is 9, since an array has
+the new key `counted_from_zero` and a candidate erratum has the new kind
+`name`.
+
+An array has `counted_by` where the document gives the count in other words
+than the acronym of the counting field in the last entry: "represented as M"
+for "Host Entry M" in Base 2.4 Figure 400, "the number of Registrant data
+structures" in Figure 671, or the field N for "Addressable Namespace n" in
+SLM 1.3 Figure 26. `counted_from_zero` is true where the counting field is a
+0's based value. A last entry indexed as if such a field held the number of
+entries, as "Personality NUMP-1" of Base 2.4 Figure 291, is a candidate
+erratum. `maximum` is also set from wordings such as "up to 2,047
+identifiers".
+
+A value defined as "Source Range Entries Copy Descriptor Format 4h is used"
+has the name "Source Range Entries Copy Descriptor Format 4h", and the rest of
+the definition as its description. This names 2h to 4h of DESFMT in SLM 1.3
+Figure 11 and 0h to 4h of DESFMT in NVM 1.3 Figure 35.
+
+A log page that no table of log page identifiers lists has the source of the
+document that lays it out: 85h, Host Addressable Namespaces, has the source
+SLM 1.3 Figure 5 instead of MI 2.2 Figure 144. The log pages 82h to 84h of
+CP 1.3, and 0Eh and 28h of NVM 1.3, have the support levels of those
+documents in `columns`, where they had the text of Base 2.4 Figure 31 that
+refers to those documents.
+
+A feature has the name that the title of its section gives it. A table that
+names the feature otherwise is a candidate erratum of the kind `name`, as
+"Volatile Write Cached" of Base 2.4 Figure 32 for feature 06h.
+
+A range that ends one bit or byte past its layout is truncated to the layout
+and is still a candidate erratum. PID of the Load Program command, "64:00" in
+CP 1.3 Figure 42, is bits 63:0 and is no longer left out, and the structure of
+NVM 1.3 Figure 134 is 4096 bytes. A range with a bound of "Variable" or "Impl
+Spec" is open instead of a formula.
+
+A field is not linked to a figure that its description cites for another
+field, as MAXPIDS of Base 2.4 Figure 294 to Figure 656. An entry of an array
+that cites a figure is linked only to that figure, as CQED0 and CQED1 of
+Figure 435. The layout in Base 2.4 Figure 528, captioned as status values, is
+the data structure of feature 78h.
+
+A value has the role that its other columns name, as "Reserved" for SZU 7h to
+Fh of Base 2.4 Figure 48. An acronym after a colon is read as the acronym, as
+RDMA_QPTYPE of RDMA 1.3 Figure 3, and a version such as "(v1)" stays in the
+name.
+
 ## 0.26.0
 
 The data model takes up two of the improvements that were known after
