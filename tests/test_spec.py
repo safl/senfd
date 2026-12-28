@@ -2830,6 +2830,27 @@ def test_an_array_is_counted_by_the_field_that_gives_its_letter_or_its_number():
     ] == [{"NFA"}, {"NFB"}, {"NFC"}, {None}]
 
 
+def test_an_array_is_counted_by_the_field_of_its_letter_in_the_other_case():
+    """SLM 1.3 Figure 26 names the last entry "Addressable Namespace n", and N is the
+    acronym of the field "Number of Entries" """
+
+    spec = document_of(
+        figure_of(
+            26,
+            "Foo Log Page",
+            ("Bytes", "Description"),
+            ("1:0", "Number of Entries (N): How many are in this data structure."),
+            ("15:2", "Reserved"),
+            ("31:16", "Foo Entry 1: The first."),
+            ("47:32", "Foo Entry 2: The second."),
+            ("...", ""),
+            ("N*16-1:(N-1)*16", "Foo Entry n: The last."),
+        ),
+    )
+    arrays = [f.array for f in spec.structures[0].fields if f.array]
+    assert {(a.counted_by, a.counted_from_zero) for a in arrays} == {("N", False)}
+
+
 def test_an_array_has_the_maximum_its_counting_field_states_in_other_words():
     """NUMCIDS of Base 2.4 Figure 139: "There may be up to 2,047 identifiers in the
     list." """
