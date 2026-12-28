@@ -5879,6 +5879,13 @@ def is_initials(acronym: str, name: str) -> bool:
 REGEX_NAME_SENTENCE = re.compile(
     r"^(?P<name>[A-Z][\w/-]*(?: [\w/-]+){0,2})\. (?P<rest>.+)$"
 )
+# A definition that says that what the value names is used, for example "Source Range
+# Entries Copy Descriptor Format 4h is used. Refer to Figure 12 ..." of DESFMT 4h in SLM
+# 1.3 Figure 11
+REGEX_NAME_USED = re.compile(
+    r"^(?P<name>(?!(?:The|This|If|When|No) )[A-Z][\w/-]*(?: [\w/-]+)*) is used"
+    r"(?: \((?P<aside>[^()]+)\))?\.(?: (?P<rest>.+))?$"
+)
 
 
 def tidy_value_names(document: SpecDocument) -> None:
@@ -5891,7 +5898,9 @@ def tidy_value_names(document: SpecDocument) -> None:
     moves to the description. A value without a name takes the text of a column that
     names it, for example "Delete" of SEL 01h of Figure 397. Otherwise it takes a first
     sentence of at most three words, for example "Low" of "Low. Smallest possible
-    latency." of NVM 1.3 Figure 48, where no other value of the list has that name.
+    latency." of NVM 1.3 Figure 48, or the name that a first sentence says is used, for
+    example "Source Range Entries Copy Descriptor Format 4h" of DESFMT 4h of SLM 1.3
+    Figure 11, where no other value of the list has that name.
     """
 
     def described(entry: Entry, text: str) -> None:
@@ -5951,15 +5960,22 @@ def tidy_value_names(document: SpecDocument) -> None:
         for entry in entries:
             text = " ".join(entry.description.split())
             match = REGEX_NAME_SENTENCE.match(text)
-            if not entry.name and REGEX_NAMED_CODE.match(entry.value) and match:
+            used = REGEX_NAME_USED.match(text)
+            if entry.name or not REGEX_NAMED_CODE.match(entry.value):
+                continue
+            if match:
                 sentences[id(entry)] = (match["name"], match["rest"])
+            elif used:
+                rest = " ".join(filter(None, (used["aside"], used["rest"])))
+                sentences[id(entry)] = (used["name"], rest)
         taken = [e.name.casefold() for e in entries if e.name]
         taken += [name.casefold() for name, _ in sentences.values()]
         for entry in entries:
             if id(entry) in sentences:
                 name, rest = sentences[id(entry)]
                 if taken.count(name.casefold()) == 1:
-                    entry.name, entry.description = name, rest
+                    entry.name, entry.description = name, ""
+                    described(entry, rest)
         # Where another value or a range of reserved values has a name, a definition of
         # one short sentence is a name. Examples are "No action" of MO 00h beside
         # "Reclaim Unit Handle Status" in Base 2.4 Figure 651, and "4 bytes" of PRS 000b
