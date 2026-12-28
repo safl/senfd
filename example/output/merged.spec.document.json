@@ -1,8 +1,8 @@
 {
   "meta": {
     "format": 9,
-    "version": "0.26.0",
-    "senfd_sha256": "a027a491d929db923abeb8d1fc9dcfd319ab79f86657f4d6aae531a29e7bc837",
+    "version": "0.27.0",
+    "senfd_sha256": "52ac95663fdeae01df52b1fb5de14cdad358e91e18c9be8274807e6b3bc20385",
     "stem": "merged",
     "name": null,
     "key": null,
@@ -10,7 +10,7 @@
     "file": null,
     "sha256": null,
     "input_sha256": "6f8e554fcbc5f5691ef0be2d307d0be9360e4655586ac76c3f9bb30640c54cf9",
-    "combined_sha256": "b4068e816faef25335d7b91938442537c453a501c1762aac84810b90941c38f0"
+    "combined_sha256": "5dad16235252a67c5a8d312584e634e3571fa11f9315ce8c364658b8065e4653"
   },
   "command_sets": {
     "foobar": {
@@ -11974,8 +11974,8 @@
   "documents": {
     "example": {
       "format": 9,
-      "version": "0.26.0",
-      "senfd_sha256": "a027a491d929db923abeb8d1fc9dcfd319ab79f86657f4d6aae531a29e7bc837",
+      "version": "0.27.0",
+      "senfd_sha256": "52ac95663fdeae01df52b1fb5de14cdad358e91e18c9be8274807e6b3bc20385",
       "stem": "example",
       "name": null,
       "key": null,
@@ -11987,8 +11987,8 @@
     },
     "invalid": {
       "format": 9,
-      "version": "0.26.0",
-      "senfd_sha256": "a027a491d929db923abeb8d1fc9dcfd319ab79f86657f4d6aae531a29e7bc837",
+      "version": "0.27.0",
+      "senfd_sha256": "52ac95663fdeae01df52b1fb5de14cdad358e91e18c9be8274807e6b3bc20385",
       "stem": "invalid",
       "name": null,
       "key": null,
