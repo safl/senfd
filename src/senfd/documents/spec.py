@@ -3553,8 +3553,10 @@ def link_log_pages(document: SpecDocument) -> None:
     lists a log page gives its name, for example Base 2.4 Figure 209. The tables of
     requirements come after it, and they can list a log page once for each scope, for
     example "SMART / Health Information (Controller scope)" and "(Namespace scope)" of
-    Figure 31. The columns of the later tables, such as the requirements, are added to
-    the log page.
+    Figure 31. Of the tables of requirements, the first are those whose row cites the
+    section of the document that lays out the log page, for example SLM 1.3 Figure 5
+    before MI 2.2 Figure 144 for 85h. The columns of the later tables, such as the
+    requirements, are added to the log page.
 
     The structure of a log page is the figure in the section that its row cites whose
     name is a name that a table gives the log page. Otherwise it is the first figure of
@@ -3581,12 +3583,17 @@ def link_log_pages(document: SpecDocument) -> None:
         ]
 
     found = list(identified(document, "log_page_name", "log_page_identifiers"))
-    # The tables of identifiers come first, each in the order of the documents.
+    # The tables of identifiers come first, then the tables of requirements of the
+    # document that lays out the log page, each in the order of the documents.
     kinds = {(v.source.document, v.source.figure_nr): v.kind for v in document.values}
-    found.sort(
-        key=lambda f: kinds.get((f[3].document, f[3].figure_nr))
-        != "log_page_identifiers"
-    )
+
+    def rank(listed: Tuple[int, str, Entry, Source]) -> int:
+        _, _, entry, source = listed
+        if kinds.get((source.document, source.figure_nr)) == "log_page_identifiers":
+            return 0
+        return 1 if cited(entry, source) else 2
+
+    found.sort(key=rank)
     # The names that each table gives each identifier
     names: Dict[int, List[str]] = {}
     for identifier, name, _, _ in found:
