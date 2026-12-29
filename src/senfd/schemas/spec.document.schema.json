@@ -1876,11 +1876,11 @@
                         }
                     ],
                     "default": null,
-                    "description": "The size of the structure in bytes, by the highest bound of its fields. None where\na field's range is a formula or open, so that the data gives the size.",
+                    "description": "The size of the structure in bytes, by the highest bound of its fields. None where\na field's range is a formula or open, so that the data gives the size. Where\n'sized_by' is not empty, the data can give a larger size than this one.",
                     "title": "Size"
                 },
                 "sized_by": {
-                    "description": "The fields whose values add up to the size of the whole structure, where 'size' is\nNone and a description says so, or the range of the last field ends at their sum:\nDSZE of the FDP Configuration Descriptor of Base 2.4 Figure 294, EHL and EL of the\nPersistent Event of Figure 234, or EXATLEN of the Extended Attribute of Figure 600,\nwhose last field is bytes \"(EXATLEN - 1) + 4:04\". Each is the acronym\nof the field, after the acronyms of the fields that it is within, as\n\"AEOLLI.AEOLTL\" of the AE Occurrence List of MI 2.2. Empty where the figure does\nnot give the size so, which then is not known to be fixed.",
+                    "description": "The fields whose values add up to the size of the whole structure, where a\ndescription says so, or the range of the last field ends at their sum:\nDSZE of the FDP Configuration Descriptor of Base 2.4 Figure 294, EHL and EL of the\nPersistent Event of Figure 234, or EXATLEN of the Extended Attribute of Figure 600,\nwhose last field is bytes \"(EXATLEN - 1) + 4:04\". Each is the acronym\nof the field, after the acronyms of the fields that it is within, as\n\"AEOLLI.AEOLTL\" of the AE Occurrence List of MI 2.2. A structure with a 'size' can\nhave such a field too, as LEN of MI 2.2 Figure 187. Empty where no field is known to\ngive the size, which is then not known to be fixed where 'size' is None.",
                     "items": {
                         "type": "string"
                     },

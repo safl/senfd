@@ -771,18 +771,20 @@ class Structure(Model):
     size: Optional[int] = None
     """
     The size of the structure in bytes, by the highest bound of its fields. None where
-    a field's range is a formula or open, so that the data gives the size.
+    a field's range is a formula or open, so that the data gives the size. Where
+    'sized_by' is not empty, the data can give a larger size than this one.
     """
     sized_by: List[str] = Field(default_factory=list)
     """
-    The fields whose values add up to the size of the whole structure, where 'size' is
-    None and a description says so, or the range of the last field ends at their sum:
+    The fields whose values add up to the size of the whole structure, where a
+    description says so, or the range of the last field ends at their sum:
     DSZE of the FDP Configuration Descriptor of Base 2.4 Figure 294, EHL and EL of the
     Persistent Event of Figure 234, or EXATLEN of the Extended Attribute of Figure 600,
     whose last field is bytes "(EXATLEN - 1) + 4:04". Each is the acronym
     of the field, after the acronyms of the fields that it is within, as
-    "AEOLLI.AEOLTL" of the AE Occurrence List of MI 2.2. Empty where the figure does
-    not give the size so, which then is not known to be fixed.
+    "AEOLLI.AEOLTL" of the AE Occurrence List of MI 2.2. A structure with a 'size' can
+    have such a field too, as LEN of MI 2.2 Figure 187. Empty where no field is known to
+    give the size, which is then not known to be fixed where 'size' is None.
     """
     size_unit: Optional[SizeUnit] = None
     """The unit of the values of the fields 'sized_by', as "dwords" for LPL of the Rate
@@ -6806,7 +6808,8 @@ def sizes_structure(sized: str, structure: Structure) -> bool:
         # as "Command and Feature Lockdown Log Page - Enhanced"
         return structure.kind == "log_page" or "log page" in structure.title.lower()
     if words == ["pdu"]:
-        return "pdu" in named
+        # The PDU Common Header of TCP 1.3 holds the length of the PDU, not its own
+        return named[-1:] == ["pdu"]
     if words == ["data", "portion", "of", "command"]:
         return named == ["data"]
     return bool(words) and words == named
@@ -6823,7 +6826,11 @@ REGEX_SIZE_WITHOUT = re.compile(
     r"including the first (?P<added>\w+) bytes\b",
     re.IGNORECASE,
 )
-REGEX_AT_ZERO = re.compile(r"\bcleared to 0h\b", re.IGNORECASE)
+# "This field shall be cleared to 0h." with no condition gives the field its only value,
+# as MUDL of Base 2.4 Figure 269, and no meaning of the value 0
+REGEX_AT_ZERO = re.compile(
+    r"^(?!This field shall be).*\bcleared to 0h\b", re.IGNORECASE
+)
 REGEX_END_OF_LIST = re.compile(r"\bend of the [\w ]*\blist\b", re.IGNORECASE)
 NUMBER_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight")
 
@@ -6952,15 +6959,14 @@ def size_by_last_field(structure: Structure) -> Optional[Tuple[List[str], int, i
 
 def give_size_fields(structure: Structure) -> None:
     """
-    Set 'sized_by' and the keys that go with it, where the size of 'structure' varies
-    and exactly one field gives the size of the whole structure, or no field does and
-    the range of the last field gives it
+    Set 'sized_by' and the keys that go with it, where exactly one field gives the size
+    of the whole of 'structure', or no field does and the range of the last field gives
+    it. A structure whose fields have a fixed size can have such a field, because the
+    data can hold more bytes than the figure lays out.
     """
 
     structure.sized_by, structure.size_unit = [], None
     structure.size_added, structure.size_at_zero = 0, None
-    if structure.size is not None:
-        return
     fields = [
         (path, field)
         for path, field in fields_by_path(structure.fields)
