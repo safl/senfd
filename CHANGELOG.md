@@ -10,6 +10,22 @@ lands on `main`, `.github/workflows/release.yml` checks both, takes the build
 that the pull request's checks tested, publishes it to PyPI, tags it, and
 creates the GitHub release. Release tags are not pushed by hand.
 
+## 0.30.0
+
+A field whose length is the value of another field of the structure has the
+new keys `length_by`, the field that gives the length, and `length_scale`, the
+number of bytes that each unit of the value stands for. The format of the data
+model is 12.
+
+NID of Base 2.4 Figure 342 has the `length_by` NIDL and the `length_scale` 1.
+NVMECS of Figure 431 has the `length_scale` 4, since NVMECSS counts dwords, and
+BPD of Figure 280 has 131072, since BPSZ counts units of 128 KiB. For an entry
+of an array, `length_by` gives the length of each entry, as PHDS of Figure 305.
+In the documents of 2026-07-31, 36 fields have the keys.
+
+Both keys are null where the length of the range is a sum or a difference, as
+for HMACV of Base 2.4 Figure 689, whose range is one byte longer than HMACS.
+
 ## 0.29.0
 
 An entry of an array that one of several structures lays out has the new key
