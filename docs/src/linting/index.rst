@@ -42,7 +42,10 @@ senfd reports these kinds:
 * ``range``, ``range-outside`` and ``range-reversed``: a range that is not a
   valid range. These are text that is not a range, as a formula whose
   parentheses do not match; bits beyond the dwords or bytes that hold them;
-  and bounds where the upper bound is below the lower bound.
+  and bounds where the upper bound is below the lower bound. ``range`` is
+  also a range of another length than the field that holds the size of the
+  field says, as HMACV of Base 2.4 Figure 689, whose range is HMACS + 1 bytes
+  long. senfd keeps such a field in the data model.
 * ``opcode``: a command of a table of opcodes whose opcode is not a value.
 * ``gap``: bits of a command's dwords that no figure assigns to a field.
 * ``layout-gap``: bits or bytes that belong to no field, between two fields

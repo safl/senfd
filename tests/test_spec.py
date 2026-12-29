@@ -3338,6 +3338,39 @@ def test_an_entry_that_two_figures_define_has_both_as_cases(first, selected):
     assert cases_of(resolve(spec), 598) == [selected, selected]
 
 
+@pytest.mark.parametrize(
+    "ranged, sizes, expected",
+    [
+        ("(FS+3):03", "the bytes of the FV field", ["FS + 1 bytes"]),
+        ("(FS+2):03", "the bytes of the FV field", []),
+        ("(FS+12):03", "the Foo Value (FV) field", ["FS + 10 bytes"]),
+        ("(FS+3):03", "the Bar field, which precedes the FV field", ["FS + 1 bytes"]),
+        ("(FS+3):03", "the Bar field", []),
+        ("(FS+3):03", "the FV field. This is a 0's based value", []),
+        ("(2*FS+3):03", "the FV field", []),
+    ],
+)
+def test_a_range_of_another_length_than_the_size_of_its_field_is_an_erratum(
+    ranged, sizes, expected
+):
+    """HMACV of Base 2.4 Figure 689 is HMACS bytes, and its range is HMACS + 1 bytes
+    long. The range of KXV of Figure 875 is KXVLEN + 10 bytes long."""
+
+    spec = document_of(
+        figure_of(
+            689,
+            "Foo Request",
+            ("Bytes", "Description"),
+            ("01:00", f"Foo Size (FS): The size in bytes of {sizes}."),
+            ("02", "Bar: The bar."),
+            (ranged, "Foo Value (FV): The value."),
+        )
+    )
+    found = [e for e in spec.errata if e.code == "range"]
+    assert [e.message.split(": ")[-1].split(",")[0] for e in found] == expected
+    assert [e.found for e in found] == [ranged] * len(expected)
+
+
 def test_an_array_has_the_maximum_its_counting_field_states_in_other_words():
     """NUMCIDS of Base 2.4 Figure 139: "There may be up to 2,047 identifiers in the
     list." """
