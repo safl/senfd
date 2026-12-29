@@ -1872,7 +1872,7 @@
                     "title": "Size"
                 },
                 "sized_by": {
-                    "description": "The fields whose values add up to the size of the whole structure, where 'size' is\nNone and a description says so: DSZE of the FDP Configuration Descriptor of Base 2.4\nFigure 294, or EHL and EL of the Persistent Event of Figure 234. Each is the acronym\nof the field, after the acronyms of the fields that it is within, as\n\"AEOLLI.AEOLTL\" of the AE Occurrence List of MI 2.2. Empty where no description\ngives the size, which then is not known to be fixed.",
+                    "description": "The fields whose values add up to the size of the whole structure, where 'size' is\nNone and a description says so, or the range of the last field ends at their sum:\nDSZE of the FDP Configuration Descriptor of Base 2.4 Figure 294, EHL and EL of the\nPersistent Event of Figure 234, or EXATLEN of the Extended Attribute of Figure 600,\nwhose last field is bytes \"(EXATLEN - 1) + 4:04\". Each is the acronym\nof the field, after the acronyms of the fields that it is within, as\n\"AEOLLI.AEOLTL\" of the AE Occurrence List of MI 2.2. Empty where the figure does\nnot give the size so, which then is not known to be fixed.",
                     "items": {
                         "type": "string"
                     },

@@ -2,7 +2,7 @@
   "meta": {
     "format": 10,
     "version": "0.27.1",
-    "senfd_sha256": "568f5a05e104baf6ee84d72a68eb3e5d40ba4f90bcc114a817021ae8258a462e",
+    "senfd_sha256": "2f2eca217a0b08c4d5dd3c2496417eb8d08c34e5a4f8f9a8063418e3bae1d7d5",
     "stem": "example",
     "name": null,
     "key": null,
@@ -11803,7 +11803,7 @@
     "example": {
       "format": 10,
       "version": "0.27.1",
-      "senfd_sha256": "568f5a05e104baf6ee84d72a68eb3e5d40ba4f90bcc114a817021ae8258a462e",
+      "senfd_sha256": "2f2eca217a0b08c4d5dd3c2496417eb8d08c34e5a4f8f9a8063418e3bae1d7d5",
       "stem": "example",
       "name": null,
       "key": null,
