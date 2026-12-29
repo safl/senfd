@@ -115,7 +115,8 @@ def rows_of(fields: List[Bits], depth: int = 0, case: str = "") -> List[Dict[str
             "desc": field.description,
             "depth": depth,
             "values": [entry_of(e) for e in field.values],
-            "links": [s for s in (field.structure, field.values_in) if s],
+            "links": [s for s in (field.structure, field.values_in) if s]
+            + [case.structure for case in field.structure_cases],
             "refers": [e.refers_to.source for e in field.values if e.refers_to],
         }
         if case:

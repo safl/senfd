@@ -1,8 +1,8 @@
 {
   "meta": {
-    "format": 10,
+    "format": 11,
     "version": "0.28.0",
-    "senfd_sha256": "74319fb795366c2063808029e34ebcadd5d7fde29e0f5a5b756c0a4052d26bf5",
+    "senfd_sha256": "25a8c1085adcf28b9cddc4cb2210ff8dc1eb61c8e797ac988ada61774ac85f3f",
     "stem": "merged",
     "name": null,
     "key": null,
@@ -10,7 +10,7 @@
     "file": null,
     "sha256": null,
     "input_sha256": "6f8e554fcbc5f5691ef0be2d307d0be9360e4655586ac76c3f9bb30640c54cf9",
-    "combined_sha256": "48317db647d7923f5eaeb01a4a227ded4f99dce835359dc1a2d1fda3aa5fde4a"
+    "combined_sha256": "e522c5e09cc46bf789688912be31cbb63b1a3a72fbc0b1cf2f8dd4b2e25a0cc8"
   },
   "command_sets": {
     "foobar": {
@@ -62,7 +62,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 },
                 {
                   "name": "Foo Count",
@@ -93,7 +94,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 }
               ],
               "source": {
@@ -142,7 +144,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 },
                 {
                   "name": "Foo Mode",
@@ -173,7 +176,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 }
               ],
               "source": {
@@ -222,7 +226,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 }
               ],
               "source": {
@@ -271,7 +276,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 }
               ],
               "source": {
@@ -320,7 +326,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 }
               ],
               "source": {
@@ -369,7 +376,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 }
               ],
               "source": {
@@ -420,7 +428,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 }
               ],
               "source": {
@@ -514,7 +523,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 },
                 {
                   "name": "Bar Kind",
@@ -545,7 +555,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 }
               ],
               "source": {
@@ -594,7 +605,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 }
               ],
               "source": {
@@ -674,7 +686,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 }
               ],
               "source": {
@@ -723,7 +736,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 }
               ],
               "source": {
@@ -772,7 +786,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 }
               ],
               "source": {
@@ -854,7 +869,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 },
                 {
                   "name": "Select",
@@ -982,7 +998,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 }
               ],
               "source": {
@@ -1031,7 +1048,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 },
                 {
                   "name": "Mode",
@@ -1144,7 +1162,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 }
               ],
               "source": {
@@ -1193,7 +1212,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 },
                 {
                   "name": "Qux Action Specific",
@@ -1340,7 +1360,8 @@
                   ],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 },
                 {
                   "name": "Qux Action",
@@ -1453,7 +1474,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 }
               ],
               "source": {
@@ -1511,7 +1533,8 @@
                       "cases": [],
                       "array": null,
                       "part": null,
-                      "structure": null
+                      "structure": null,
+                      "structure_cases": []
                     }
                   ],
                   "source": {
@@ -1578,7 +1601,8 @@
                       "cases": [],
                       "array": null,
                       "part": null,
-                      "structure": null
+                      "structure": null,
+                      "structure_cases": []
                     }
                   ],
                   "source": {
@@ -1728,7 +1752,8 @@
                   "cases": [],
                   "array": null,
                   "part": null,
-                  "structure": null
+                  "structure": null,
+                  "structure_cases": []
                 }
               ],
               "source": {
@@ -1829,7 +1854,8 @@
                       "cases": [],
                       "array": null,
                       "part": null,
-                      "structure": null
+                      "structure": null,
+                      "structure_cases": []
                     },
                     {
                       "name": "Bar Reset Count",
@@ -1860,7 +1886,8 @@
                       "cases": [],
                       "array": null,
                       "part": null,
-                      "structure": null
+                      "structure": null,
+                      "structure_cases": []
                     }
                   ],
                   "source": {
@@ -2022,7 +2049,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           },
           {
             "name": "Foo Count",
@@ -2053,7 +2081,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -2102,7 +2131,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           },
           {
             "name": "Foo Mode",
@@ -2133,7 +2163,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -2182,7 +2213,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -2231,7 +2263,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -2280,7 +2313,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -2329,7 +2363,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -2380,7 +2415,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -2431,7 +2467,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           },
           {
             "name": "Bar Kind",
@@ -2462,7 +2499,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -2511,7 +2549,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -2562,7 +2601,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           },
           {
             "name": "Select",
@@ -2690,7 +2730,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -2739,7 +2780,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           },
           {
             "name": "Mode",
@@ -2852,7 +2894,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -2901,7 +2944,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           },
           {
             "name": "Qux Action Specific",
@@ -3048,7 +3092,8 @@
             ],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           },
           {
             "name": "Qux Action",
@@ -3161,7 +3206,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -3212,7 +3258,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -3263,7 +3310,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -3314,7 +3362,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -3363,7 +3412,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -3412,7 +3462,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -3463,7 +3514,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -3514,7 +3566,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           },
           {
             "name": "Foo Identifier",
@@ -3545,7 +3598,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -3596,7 +3650,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           },
           {
             "name": "Foo Level",
@@ -3627,7 +3682,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -3678,7 +3734,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -3729,7 +3786,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -3780,7 +3838,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -3831,7 +3890,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           },
           {
             "name": "Bar Reset Count",
@@ -3862,7 +3922,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -3913,7 +3974,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -3978,7 +4040,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -4043,7 +4106,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -4108,7 +4172,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -4173,7 +4238,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -4238,7 +4304,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Foo Attributes",
@@ -4294,7 +4361,8 @@
               "cases": [],
               "array": null,
               "part": null,
-              "structure": null
+              "structure": null,
+              "structure_cases": []
             },
             {
               "name": "Foo On",
@@ -4325,14 +4393,16 @@
               "cases": [],
               "array": null,
               "part": null,
-              "structure": null
+              "structure": null,
+              "structure_cases": []
             }
           ],
           "values_in": null,
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Reserved",
@@ -4363,7 +4433,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -4428,7 +4499,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -4493,7 +4565,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -4558,7 +4631,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -4623,7 +4697,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -4688,7 +4763,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Reserved",
@@ -4719,7 +4795,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -4784,7 +4861,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Reserved",
@@ -4815,7 +4893,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -4880,7 +4959,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -4945,7 +5025,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -5010,7 +5091,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -5078,7 +5160,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Foo Limit",
@@ -5112,7 +5195,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -5177,7 +5261,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -5242,7 +5327,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -5307,7 +5393,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -5372,7 +5459,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -5437,7 +5525,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -5502,7 +5591,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -5567,7 +5657,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -5632,7 +5723,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -5697,7 +5789,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -5764,7 +5857,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -5831,7 +5925,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -5898,7 +5993,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Reserved",
@@ -5931,7 +6027,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Bar Mode",
@@ -5964,7 +6061,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Bar Entry",
@@ -5997,7 +6095,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Bar Tail",
@@ -6030,7 +6129,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Bar Descriptor 0",
@@ -6074,7 +6174,8 @@
             "counted_from_zero": false
           },
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Bar Descriptor NBD-1",
@@ -6118,7 +6219,8 @@
             "counted_from_zero": false
           },
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Ignored",
@@ -6151,7 +6253,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [
@@ -6218,7 +6321,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -6286,7 +6390,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Bar Enable",
@@ -6320,7 +6425,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -6385,7 +6491,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -6450,7 +6557,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -6515,7 +6623,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -6580,7 +6689,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -6645,7 +6755,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -6710,7 +6821,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -6775,7 +6887,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Reserved",
@@ -6806,7 +6919,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Foo IPv6 Address",
@@ -6837,7 +6951,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Foo IPv4 Address",
@@ -6868,7 +6983,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Reserved",
@@ -6899,7 +7015,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -6966,7 +7083,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Bar Size",
@@ -6999,7 +7117,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -7075,7 +7194,8 @@
             "counted_from_zero": false
           },
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Foo Slot 1 Descriptor",
@@ -7117,7 +7237,8 @@
             "counted_from_zero": false
           },
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Foo Slot 7 Descriptor",
@@ -7159,7 +7280,8 @@
             "counted_from_zero": false
           },
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Foo Version",
@@ -7190,7 +7312,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -7255,7 +7378,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Foo Entry Pair",
@@ -7315,7 +7439,8 @@
                 "acronym": null,
                 "shift": 0
               },
-              "structure": null
+              "structure": null,
+              "structure_cases": []
             },
             {
               "name": "Foo High",
@@ -7350,14 +7475,16 @@
                 "acronym": null,
                 "shift": 4
               },
-              "structure": null
+              "structure": null,
+              "structure_cases": []
             }
           ],
           "values_in": null,
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Reserved",
@@ -7388,7 +7515,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -7453,7 +7581,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Reserved",
@@ -7484,7 +7613,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Foo Entry 0",
@@ -7533,7 +7663,8 @@
             "pdf_page": null,
             "section": "4",
             "section_title": "Data Structures"
-          }
+          },
+          "structure_cases": []
         },
         {
           "name": "Foo Entry 1",
@@ -7582,7 +7713,8 @@
             "pdf_page": null,
             "section": "4",
             "section_title": "Data Structures"
-          }
+          },
+          "structure_cases": []
         },
         {
           "name": "Foo Entry NFE-1",
@@ -7613,7 +7745,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -7678,7 +7811,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Foo Flags",
@@ -7709,7 +7843,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Foo Result 1",
@@ -7751,7 +7886,8 @@
             "counted_from_zero": false
           },
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Foo Result 2",
@@ -7793,7 +7929,8 @@
             "counted_from_zero": false
           },
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Foo Result 5",
@@ -7835,7 +7972,8 @@
             "counted_from_zero": false
           },
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -7900,7 +8038,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Foo Minor Version",
@@ -7931,7 +8070,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -8021,7 +8161,8 @@
               "cases": [],
               "array": null,
               "part": null,
-              "structure": null
+              "structure": null,
+              "structure_cases": []
             },
             {
               "name": "Zing Supported",
@@ -8052,7 +8193,8 @@
               "cases": [],
               "array": null,
               "part": null,
-              "structure": null
+              "structure": null,
+              "structure_cases": []
             },
             {
               "name": "Ring Supported",
@@ -8083,14 +8225,16 @@
               "cases": [],
               "array": null,
               "part": null,
-              "structure": null
+              "structure": null,
+              "structure_cases": []
             }
           ],
           "values_in": null,
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Baz Enabled",
@@ -8146,7 +8290,8 @@
               "cases": [],
               "array": null,
               "part": null,
-              "structure": null
+              "structure": null,
+              "structure_cases": []
             },
             {
               "name": "Zing Enabled",
@@ -8177,7 +8322,8 @@
               "cases": [],
               "array": null,
               "part": null,
-              "structure": null
+              "structure": null,
+              "structure_cases": []
             },
             {
               "name": "Ring Enabled",
@@ -8208,14 +8354,16 @@
               "cases": [],
               "array": null,
               "part": null,
-              "structure": null
+              "structure": null,
+              "structure_cases": []
             }
           ],
           "values_in": null,
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Reserved",
@@ -8246,7 +8394,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -8318,7 +8467,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Qux Kind",
@@ -8356,7 +8506,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -8421,7 +8572,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Qux Format 0 Support",
@@ -8470,7 +8622,8 @@
             "pdf_page": null,
             "section": "4.2",
             "section_title": "Baz Capabilities"
-          }
+          },
+          "structure_cases": []
         },
         {
           "name": "Qux Format 1 Support",
@@ -8519,7 +8672,8 @@
             "pdf_page": null,
             "section": "4.2",
             "section_title": "Baz Capabilities"
-          }
+          },
+          "structure_cases": []
         },
         {
           "name": "Qux Format 7 Support",
@@ -8568,7 +8722,8 @@
             "pdf_page": null,
             "section": "4.2",
             "section_title": "Baz Capabilities"
-          }
+          },
+          "structure_cases": []
         },
         {
           "name": "Qux Vector 0",
@@ -8617,7 +8772,8 @@
             "pdf_page": null,
             "section": "4.2",
             "section_title": "Baz Capabilities"
-          }
+          },
+          "structure_cases": []
         },
         {
           "name": "Qux Vector 1",
@@ -8666,7 +8822,8 @@
             "pdf_page": null,
             "section": "4.2",
             "section_title": "Baz Capabilities"
-          }
+          },
+          "structure_cases": []
         },
         {
           "name": "Qux Vector 3",
@@ -8715,7 +8872,8 @@
             "pdf_page": null,
             "section": "4.2",
             "section_title": "Baz Capabilities"
-          }
+          },
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -8780,7 +8938,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Qux Size",
@@ -8811,7 +8970,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -8876,7 +9036,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Qux Enabled",
@@ -8907,7 +9068,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -8975,7 +9137,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Qux Tag",
@@ -9009,7 +9172,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -9074,7 +9238,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Foo Flags",
@@ -9105,7 +9270,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -9170,7 +9336,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Name",
@@ -9201,7 +9368,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Reserved",
@@ -9232,7 +9400,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Name with spaces",
@@ -9288,7 +9457,8 @@
               "cases": [],
               "array": null,
               "part": null,
-              "structure": null
+              "structure": null,
+              "structure_cases": []
             },
             {
               "name": "Name with spaces",
@@ -9319,14 +9489,16 @@
               "cases": [],
               "array": null,
               "part": null,
-              "structure": null
+              "structure": null,
+              "structure_cases": []
             }
           ],
           "values_in": null,
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -11449,7 +11621,8 @@
               "cases": [],
               "array": null,
               "part": null,
-              "structure": null
+              "structure": null,
+              "structure_cases": []
             },
             {
               "name": "Foo Level",
@@ -11480,7 +11653,8 @@
               "cases": [],
               "array": null,
               "part": null,
-              "structure": null
+              "structure": null,
+              "structure_cases": []
             }
           ],
           "source": {
@@ -11583,7 +11757,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "notes": [],
@@ -11679,7 +11854,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "notes": [],
@@ -11743,7 +11919,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -11794,7 +11971,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           },
           {
             "name": "Foo Identifier",
@@ -11825,7 +12003,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -11876,7 +12055,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -11927,7 +12107,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -11978,7 +12159,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -12181,9 +12363,9 @@
   },
   "documents": {
     "example": {
-      "format": 10,
+      "format": 11,
       "version": "0.28.0",
-      "senfd_sha256": "74319fb795366c2063808029e34ebcadd5d7fde29e0f5a5b756c0a4052d26bf5",
+      "senfd_sha256": "25a8c1085adcf28b9cddc4cb2210ff8dc1eb61c8e797ac988ada61774ac85f3f",
       "stem": "example",
       "name": null,
       "key": null,
@@ -12194,9 +12376,9 @@
       "combined_sha256": null
     },
     "invalid": {
-      "format": 10,
+      "format": 11,
       "version": "0.28.0",
-      "senfd_sha256": "74319fb795366c2063808029e34ebcadd5d7fde29e0f5a5b756c0a4052d26bf5",
+      "senfd_sha256": "25a8c1085adcf28b9cddc4cb2210ff8dc1eb61c8e797ac988ada61774ac85f3f",
       "stem": "invalid",
       "name": null,
       "key": null,

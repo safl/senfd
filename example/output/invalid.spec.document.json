@@ -1,8 +1,8 @@
 {
   "meta": {
-    "format": 10,
+    "format": 11,
     "version": "0.28.0",
-    "senfd_sha256": "74319fb795366c2063808029e34ebcadd5d7fde29e0f5a5b756c0a4052d26bf5",
+    "senfd_sha256": "25a8c1085adcf28b9cddc4cb2210ff8dc1eb61c8e797ac988ada61774ac85f3f",
     "stem": "invalid",
     "name": null,
     "key": null,
@@ -52,7 +52,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -117,7 +118,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Name",
@@ -148,7 +150,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Reserved",
@@ -179,7 +182,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         },
         {
           "name": "Name with spaces",
@@ -235,7 +239,8 @@
               "cases": [],
               "array": null,
               "part": null,
-              "structure": null
+              "structure": null,
+              "structure_cases": []
             },
             {
               "name": "Name with spaces",
@@ -266,14 +271,16 @@
               "cases": [],
               "array": null,
               "part": null,
-              "structure": null
+              "structure": null,
+              "structure_cases": []
             }
           ],
           "values_in": null,
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "notes": [],
@@ -331,7 +338,8 @@
             "cases": [],
             "array": null,
             "part": null,
-            "structure": null
+            "structure": null,
+            "structure_cases": []
           }
         ],
         "source": {
@@ -367,9 +375,9 @@
   },
   "documents": {
     "invalid": {
-      "format": 10,
+      "format": 11,
       "version": "0.28.0",
-      "senfd_sha256": "74319fb795366c2063808029e34ebcadd5d7fde29e0f5a5b756c0a4052d26bf5",
+      "senfd_sha256": "25a8c1085adcf28b9cddc4cb2210ff8dc1eb61c8e797ac988ada61774ac85f3f",
       "stem": "invalid",
       "name": null,
       "key": null,

@@ -39,7 +39,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "source": {
@@ -88,7 +89,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "source": {
@@ -137,7 +139,8 @@
           "cases": [],
           "array": null,
           "part": null,
-          "structure": null
+          "structure": null,
+          "structure_cases": []
         }
       ],
       "source": {

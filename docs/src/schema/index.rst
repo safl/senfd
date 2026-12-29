@@ -273,6 +273,19 @@ with that name, as "PRP Entry - Page Base Address and Offset". The ``kind``
 of a structure that lays out the entries of an array is
 ``data_structure``, whatever its caption says.
 
+An entry of an array that one of several structures lays out has no
+``structure``, and has ``structure_cases``, one for each of those structures.
+Each case has the ``structure``, the ``selector``, which is the acronym of
+the field whose value selects the structure, and the ``value`` of that field.
+An Upstream Port Descriptor of MI 2.2 Figure 182 is laid out by Figure 184
+where TYP is 0, and by Figure 185 where TYP is 1. TYP is a field of Figures
+184 and 185, so ``selector_in`` of each case is the ``source`` of the
+structure of the case. ENTFMT, which selects the layout of the entries of Base 2.4
+Figure 598, is a field of Figure 598 itself, and ``selector_in`` is null.
+``selector`` is null where no field is known to select the structure. An
+entry of the Discovery log page is laid out by Base 2.4 Figure 320 or 321,
+and no field of the log page or of the entry says by which.
+
 A field whose description cites a section is also linked to the structure in
 that section whose fields cover exactly the bits of the field, for example
 STATUS of Base 2.4 Figure 99 to the Status Field of Figure 101. senfd does

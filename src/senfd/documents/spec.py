@@ -367,6 +367,31 @@ class Case(CaseCommon):
     case's figure named before the dot links to"""
 
 
+class StructureCase(Model):
+    """
+    One of the structures that can lay out a field. For example, an Upstream Port
+    Descriptor of MI 2.2 Figure 182 is laid out by Figure 184 where its first byte, TYP,
+    is 0, and by Figure 185 where TYP is 1.
+    """
+
+    structure: Source
+    """The source of the structure, which is an entry of the data model's 'structures'
+    """
+    selector: Optional[str] = None
+    """
+    The acronym of the field whose value selects the structure, for example 'TYP'; None
+    where no field is known to select it, as for the entries of the Discovery log page
+    """
+    selector_in: Optional[Source] = None
+    """
+    The source of the structure that has the field 'selector', where that is the
+    structure selected; None where the field is of the same figure as the field laid
+    out, as ENTFMT of Base 2.4 Figure 598
+    """
+    value: Optional[int] = None
+    """The value of the field 'selector' that selects the structure"""
+
+
 class Bits(BitsCommon):
     """
     A field of bits or bytes, made with what it needs; 'upper' and 'lower'
@@ -419,6 +444,11 @@ class Bits(BitsCommon):
     for an entry of an array, names the structure, for example "an I/O
     Command Set Vector". The structure is the entry of the data model's
     'structures' with this source."""
+    structure_cases: List[StructureCase] = Field(default_factory=list)
+    """
+    The structures of which one lays out the field, where the data or the command says
+    which one; 'structure' is then None
+    """
 
     @model_validator(mode="after")
     def of_its_kind(self) -> "Bits":
@@ -5179,6 +5209,104 @@ def bytes_of_bits(document: SpecDocument) -> None:
         structure.unit = "bytes"
 
 
+REGEX_DEFINED_IN = re.compile(
+    r"\bdefined in Figure (?P<figure>\d+)(?: for (?P<what>[a-z][a-z ]+?)(?=[,.]| and |$))?"
+)
+REGEX_FIXED_VALUE = re.compile(
+    r"\bThis field shall be (?:cleared to (?P<zero>0)h|set to (?P<value>[0-9A-F]+)h)"
+)
+
+
+def structures_named(
+    name: str, source: Source, structures: List[Structure]
+) -> List[Structure]:
+    """
+    The structures of the section of 'source' whose titles have the words of 'name' in
+    order and end in the same word, as "PCIe Upstream Port Descriptor" has those of
+    "Upstream Port Descriptor"
+    """
+
+    words = name.split()
+    found = []
+    for structure in structures:
+        of = structure.source
+        title = structure.title.split()
+        rest = iter(title)
+        if (
+            (of.document, of.section) == (source.document, source.section)
+            and of.figure_nr != source.figure_nr
+            and len(words) > 1
+            and title[-1:] == words[-1:]
+            and all(word in rest for word in words)
+        ):
+            found.append(structure)
+    return found
+
+
+def structure_cases(
+    field: Bits, beside: List[Bits], source: Source, structures: List[Structure]
+) -> List[StructureCase]:
+    """
+    The structures of which one lays out 'field', an entry of an array: the figures that
+    its description says define it, or, where it cites no figure, the structures of its
+    section named as the array. The selector is a field of 'beside' whose values have
+    the names that the description gives the figures, as ENTFMT of Base 2.4 Figure 598,
+    or a field at the same place in every structure that each of them says is set to a
+    value of its own, as TYP of MI 2.2 Figures 184 and 185.
+    """
+
+    if field.array is None:
+        return []
+    text = " ".join(field.description.split())
+    by_figure = {
+        s.source.figure_nr: s
+        for s in structures
+        if s.source.document == source.document
+    }
+    defined = {
+        int(match["figure"]): alias(match["what"] or "").removesuffix("s")
+        for match in REGEX_DEFINED_IN.finditer(text)
+        if int(match["figure"]) in by_figure
+    }
+    # The plural of "entry" is no word and an "s"
+    defined = {nr: re.sub(r"ie$", "y", what) for nr, what in defined.items()}
+    # One figure that a description citing others defines the entry in is not the only
+    # one that can lay the entry out
+    found = [by_figure[nr] for nr in defined] if len(defined) > 1 else []
+    if not REGEX_FIGURE.search(text):
+        found = structures_named(field.array.name, source, structures)
+    cases = [StructureCase(structure=s.source) for s in found]
+    if len(cases) < 2:
+        return cases
+
+    for other in beside:
+        codes = {
+            alias(entry.name): code_value(entry.value)
+            for entry in other.values
+            if entry.name and REGEX_NAMED_CODE.match(entry.value)
+        }
+        if other.acronym and defined and all(w in codes for w in defined.values()):
+            for case, what in zip(cases, defined.values()):
+                case.selector, case.value = other.acronym, codes[what]
+            return cases
+
+    fixed: Dict[Tuple, List[int]] = {}
+    for structure in found:
+        for own in structure.fields:
+            match = REGEX_FIXED_VALUE.search(" ".join(own.description.split()))
+            if own.acronym and own.kind == "span" and match:
+                at = (own.acronym, own.lower, own.upper)
+                value = int(match["zero"] or match["value"], 16)
+                fixed.setdefault(at, []).append(value)
+    for (acronym, _, _), values in fixed.items():
+        if len(values) == len(set(values)) == len(cases):
+            for case, value in zip(cases, values):
+                case.selector, case.selector_in = acronym, case.structure
+                case.value = value
+            break
+    return cases
+
+
 def link_structures(document: SpecDocument) -> None:
     """
     Set 'structure' on each field that has no subfields and whose description
@@ -5208,7 +5336,8 @@ def link_structures(document: SpecDocument) -> None:
     All entries of an array get the structure
     that any of them has. A structure that lays out the entries of an array
     becomes a data structure whatever its caption says, and uncovered() then
-    checks its fields for gaps.
+    checks its fields for gaps. Where the entries link no structure, and one of several
+    lays each of them out, they get 'structure_cases'.
     """
 
     structures = {
@@ -5343,10 +5472,22 @@ def link_structures(document: SpecDocument) -> None:
             ]
         return structures[found[0]].source if len(found) == 1 else None
 
+    def lays_out_entries(source: Source) -> None:
+        of = structures[(source.document, source.figure_nr)]
+        if of.kind != "other":
+            return
+        of.kind = "data_structure"
+        told = any(e.source == of.source for e in document.errata) or any(
+            d.code == "field-name" and d.message.startswith(cite(of.source))
+            for d in document.diagnostics
+        )
+        if not told:
+            document.errata += uncovered(of.fields, of.unit, of.source)
+
     def link(fields: List[Bits], source: Source) -> None:
         arrays: Dict[Tuple[str, Optional[int]], List[Bits]] = {}
         for field in fields:
-            field.structure = None
+            field.structure, field.structure_cases = None, []
             if field.role == "field" and not field.fields:
                 field.structure = laying_out(field, source)
                 if field.structure is None and cited(field, source):
@@ -5360,19 +5501,21 @@ def link_structures(document: SpecDocument) -> None:
                 link(case.fields, source)
         for entries in arrays.values():
             linked = [e.structure for e in entries if e.structure]
+            first = entries[0]
+            if not linked and not first.fields and first.array and not first.width:
+                either = structure_cases(first, fields, source, document.structures)
+                if len(either) == 1:
+                    linked = [either[0].structure]
+                else:
+                    for one in either:
+                        lays_out_entries(one.structure)
+                    for entry in entries:
+                        entry.structure_cases = [one.model_copy() for one in either]
             if not linked or any(other != linked[0] for other in linked):
                 continue
             for entry in entries:
                 entry.structure = linked[0]
-            of = structures[(linked[0].document, linked[0].figure_nr)]
-            if of.kind == "other":
-                of.kind = "data_structure"
-                told = any(e.source == of.source for e in document.errata) or any(
-                    d.code == "field-name" and d.message.startswith(cite(of.source))
-                    for d in document.diagnostics
-                )
-                if not told:
-                    document.errata += uncovered(of.fields, of.unit, of.source)
+            lays_out_entries(linked[0])
 
     for source, fields in laid_out(document):
         link(fields, source)
