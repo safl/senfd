@@ -746,11 +746,13 @@ class Structure(Model):
     sized_by: List[str] = Field(default_factory=list)
     """
     The fields whose values add up to the size of the whole structure, where 'size' is
-    None and a description says so: DSZE of the FDP Configuration Descriptor of Base 2.4
-    Figure 294, or EHL and EL of the Persistent Event of Figure 234. Each is the acronym
+    None and a description says so, or the range of the last field ends at their sum:
+    DSZE of the FDP Configuration Descriptor of Base 2.4 Figure 294, EHL and EL of the
+    Persistent Event of Figure 234, or EXATLEN of the Extended Attribute of Figure 600,
+    whose last field is bytes "(EXATLEN - 1) + 4:04". Each is the acronym
     of the field, after the acronyms of the fields that it is within, as
-    "AEOLLI.AEOLTL" of the AE Occurrence List of MI 2.2. Empty where no description
-    gives the size, which then is not known to be fixed.
+    "AEOLLI.AEOLTL" of the AE Occurrence List of MI 2.2. Empty where the figure does
+    not give the size so, which then is not known to be fixed.
     """
     size_unit: Optional[SizeUnit] = None
     """The unit of the values of the fields 'sized_by', as "dwords" for LPL of the Rate
@@ -6711,10 +6713,62 @@ def fields_by_path(
             yield from fields_by_path(field.fields, path)
 
 
+REGEX_LAST_BYTE = re.compile(
+    r"\bN is equal to (?P<sum>the value of the \w+ field"
+    r"(?: plus the value of the \w+ field)*) minus 1h?\b"
+)
+
+
+def size_by_last_field(structure: Structure) -> Optional[Tuple[List[str], int, int]]:
+    """
+    The fields of 'structure' whose values add up to its size by the range of its last
+    field, what the sum is multiplied by, and the bytes added to it: EXATLEN, 1 and 4 of
+    "EXATLEN + 3:4". The last field can have the range "N:M" and give N in its
+    description, as AEOVSI of the AE Occurrence of MI 2.2. None where the last byte is
+    no such sum of fields of the structure, or where the range is longer than the
+    fields it names, as "(HMACS+RANDNS+12): (RANDNS+12)" of Base 2.4 Figure 689, which
+    is HMACS + 1 bytes for a value of HMACS bytes.
+    """
+
+    def constant(bound: str) -> int:
+        number = re.search(r"(?:^|([+-]) )(\d+)$", bound)
+        return int(f"{number[1] or ''}{number[2]}") if number else 0
+
+    last = structure.fields[-1] if structure.fields else None
+    if structure.unit != "bytes" or last is None or last.array or not last.formula:
+        return None
+    upper, lower = last.formula.split(":")
+    if upper != "N" and constant(upper) - constant(lower) + 1 > 0:
+        return None
+    if upper == "N":
+        stated = REGEX_LAST_BYTE.search(" ".join(last.description.split()))
+        if stated is None:
+            return None
+        upper = " + ".join(re.findall(r"the value of the (\w+) field", stated["sum"]))
+        upper += " - 1"
+    terms = [
+        re.fullmatch(r"(?:(\d+)\*)?([A-Z]\w*)", term)
+        for term in re.sub(r" [+-] \d+$", "", upper).split(" + ")
+    ]
+    held = {
+        field.acronym
+        for field in structure.fields
+        if field.role == "field"
+        and field.array is None
+        and not REGEX_ZEROS_BASED.search(field.description)
+    }
+    names = [term[2] for term in terms if term and term[2] in held]
+    factors = {int(term[1] or 1) for term in terms if term}
+    if len(names) != len(terms) or len(factors) != 1:
+        return None
+    return names, factors.pop(), constant(upper) + 1
+
+
 def give_size_fields(structure: Structure) -> None:
     """
     Set 'sized_by' and the keys that go with it, where the size of 'structure' varies
-    and exactly one field gives the size of the whole structure
+    and exactly one field gives the size of the whole structure, or no field does and
+    the range of the last field gives it
     """
 
     structure.sized_by, structure.size_unit = [], None
@@ -6732,6 +6786,10 @@ def give_size_fields(structure: Structure) -> None:
         for given in [size_field(field, structure)]
         if given
     ]
+    by_range = size_by_last_field(structure)
+    if not found and by_range and by_range[1] in (1, 4):
+        structure.sized_by, factor, structure.size_added = by_range
+        structure.size_unit = "bytes" if factor == 1 else "dwords"
     if len(found) != 1:
         return
     path, field, given = found[0]

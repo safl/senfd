@@ -3153,6 +3153,52 @@ def test_an_array_is_counted_by_the_field_that_the_text_relates_to_it(counting, 
     assert [a.counted_by for a in arrays] == ["NUMF", "NUMF"]
 
 
+@pytest.mark.parametrize(
+    "ranged, text, expected",
+    [
+        ("(FL - 1) + 4:04", "The bytes.", (["FL"], "bytes", 4, None)),
+        ("((FL+GL)*4)+7:(FL*4)+8", "The bytes.", (["FL", "GL"], "dwords", 8, None)),
+        (
+            "N:M",
+            "M is equal to the value of the FL field. N is equal to the value of the FL "
+            "field plus the value of the GL field minus 1h.",
+            (["FL", "GL"], "bytes", 0, None),
+        ),
+        ("N:M", "The bytes.", ([], None, 0, None)),
+        ("(XL - 1) + 4:04", "XL is of another figure.", ([], None, 0, None)),
+        ("15+2*FL+GL:16+2*FL", "The bytes.", ([], None, 0, None)),
+        ("FL-GL-1:04", "The bytes.", ([], None, 0, None)),
+        ("(GL+FL+4):(FL+4)", "GL+1 bytes.", ([], None, 0, None)),
+        ("FL+4:04", "FL+1 bytes.", ([], None, 0, None)),
+        ("(GL+FL+3):(FL+4)", "GL bytes.", (["FL", "GL"], "bytes", 4, None)),
+        ("(ZL + 1) + 3:04", "ZL is 0's based.", ([], None, 0, None)),
+    ],
+)
+def test_a_structure_is_sized_by_the_fields_that_its_last_byte_is_a_sum_of(
+    ranged, text, expected
+):
+    """EXATLEN of Base 2.4 Figure 600, VSS and NVMECSS of Figure 431, the AE Occurrence
+    of MI 2.2 Figure 62, HL of Base 2.4 Figure 875, which counts twice, and HMACV of
+    Figure 689, whose range is a byte longer than HMACS says"""
+
+    spec = document_of(
+        figure_of(
+            26,
+            "Foo Attribute",
+            ("Bytes", "Description"),
+            ("0", "Foo Length (FL): The length of the Foo Bytes field."),
+            ("1", "Goo Length (GL): The length of the Goo Bytes field."),
+            ("2", "Zoo Length (ZL): The length. This is a 0's based value."),
+            ("3", "Foo Type (FT): The type."),
+            (ranged, f"Foo Bytes (FB): {text}"),
+        )
+    )
+    found = spec.structures[0]
+    assert found.size is None
+    got = (found.sized_by, found.size_unit, found.size_added, found.size_at_zero)
+    assert got == expected
+
+
 def test_an_array_has_the_maximum_its_counting_field_states_in_other_words():
     """NUMCIDS of Base 2.4 Figure 139: "There may be up to 2,047 identifiers in the
     list." """
