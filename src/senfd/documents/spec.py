@@ -420,6 +420,18 @@ class Bits(BitsCommon):
     width: Optional[int] = None
     """How many bits or bytes the range is, where its bounds give it, as 16
     of '16*N + 15:16*N'"""
+    length_by: Optional[str] = None
+    """
+    The field of the structure whose value gives the length of this field, where the
+    range is a formula whose length is that value times 'length_scale': NIDL for NID of
+    Base 2.4 Figure 342, which is bytes "(NIDL + 3):04". It is the acronym of that
+    field, after the acronyms of the fields that it is within. For an entry of an array,
+    it gives the length of each entry, as PHDS of Figure 305.
+    """
+    length_scale: Optional[int] = None
+    """The bytes that 1 in the field 'length_by' stands for: 1 for NIDL, 4 for NVMECSS
+    of Base 2.4 Figure 431, and 131072 for BPSZ of Figure 280; None where 'length_by' is
+    None"""
     fields: List["Bits"] = Field(default_factory=list)
     """The fields within this one, as its description lays them out"""
     values_in: Optional[Source] = None
@@ -6724,6 +6736,7 @@ def name_structures(document: SpecDocument) -> None:
     for structure in document.structures:
         structure.size = size_of(structure)
         give_size_fields(structure)
+        give_length_fields(structure)
     by_document: Dict[str, List[Structure]] = {}
     for structure in document.structures:
         by_document.setdefault(structure.source.document, []).append(structure)
@@ -6992,6 +7005,39 @@ def give_size_fields(structure: Structure) -> None:
     structure.size_unit = given.unit
     structure.size_added = given.added
     structure.size_at_zero = size_at_zero(field)
+
+
+def give_length_fields(structure: Structure) -> None:
+    """
+    Set 'length_by' and 'length_scale' of each field of 'structure' whose range is as
+    long as the value of one field of the structure, times a number. A range as long as
+    a sum or a difference, as that of HMACV of Base 2.4 Figure 689, which is one byte
+    longer than HMACS says, gives neither.
+    """
+
+    holding: Dict[str, List[str]] = {}
+    for path, field in fields_by_path(structure.fields):
+        if (
+            field.role == "field"
+            and field.array is None
+            and not REGEX_ZEROS_BASED.search(field.description)
+        ):
+            holding.setdefault(path.split(".")[-1], []).append(path)
+    for field in fields_within(structure.fields):
+        field.length_by, field.length_scale = None, None
+        if field.unit != "bytes" or not field.formula:
+            continue
+        try:
+            upper, lower = bounds_of(field)
+        except senfd.ranges.RangeError:
+            continue
+        length = upper - lower + senfd.ranges.Expression.number(1)
+        if len(length.terms) != 1:
+            continue
+        ((names, scale),) = length.terms.items()
+        paths = holding.get(names[0], []) if len(names) == 1 else []
+        if len(paths) == 1 and scale > 0:
+            field.length_by, field.length_scale = paths[0], scale
 
 
 def operations_of(document: SpecDocument) -> Iterator[Operation]:

@@ -3403,6 +3403,61 @@ def test_a_range_of_another_length_than_the_size_of_its_field_is_an_erratum(
     assert [e.found for e in found] == [ranged] * len(expected)
 
 
+@pytest.mark.parametrize(
+    "ranged, expected",
+    [
+        ("(FL + 3):04", ("FL", 1)),
+        ("(FL*4)+3:04", ("FL", 4)),
+        ("FL*128 KiB + 3:04", ("FL", 131072)),
+        ("GL+FL+3:GL+4", ("FL", 1)),
+        ("IL+3:04", ("GF.IL", 1)),
+        ("FL+4:04", (None, None)),
+        ("FL-1:04", (None, None)),
+        ("FL+GL+3:04", (None, None)),
+        ("FL-GL+3:04", (None, None)),
+        ("GL*FL+3:04", (None, None)),
+        ("ZL+3:04", (None, None)),
+        ("XL+3:04", (None, None)),
+        ("07:04", (None, None)),
+        ("Variable:04", (None, None)),
+    ],
+)
+def test_a_field_as_long_as_the_value_of_another_field_names_that_field(
+    ranged, expected
+):
+    """NID of Base 2.4 Figure 342, at "(NIDL + 3):04", is NIDL bytes. HMACV of Figure
+    689 is a byte longer than HMACS, ZL is 0's based, and XL is of no field."""
+
+    from senfd.documents.spec import Bits, resolve
+    from senfd.query import array_and_structure
+
+    spec = document_of(
+        figure_of(
+            342,
+            "Foo Descriptor",
+            ("Bytes", "Description"),
+            ("0", "Foo Length (FL): The foo length."),
+            ("1", "Goo Length (GL): The goo length."),
+            ("2", "Zoo Length (ZL): The zoo length. This is a 0's based value."),
+            ("3", "Goo Flags (GF): The flags."),
+            (ranged, "Foo Bytes (FB): The bytes."),
+        )
+    )
+    flags = spec.structures[0].fields[3]
+    flags.fields = [
+        Bits.model_validate(
+            flags.model_dump() | {"name": "Inner", "acronym": "IL", "unit": "bits"}
+        )
+    ]
+    # A second resolve, as of a merged document, makes the same of the fields
+    field = resolve(spec).structures[0].fields[4]
+    assert (field.length_by, field.length_scale) == expected
+    told = [t for t in array_and_structure(field) if t.startswith("as many bytes")]
+    by, scale = expected
+    times = f" times {scale}" if scale != 1 else ""
+    assert told == ([f"as many bytes as the value of {by}{times}"] if by else [])
+
+
 def test_an_array_has_the_maximum_its_counting_field_states_in_other_words():
     """NUMCIDS of Base 2.4 Figure 139: "There may be up to 2,047 identifiers in the
     list." """
