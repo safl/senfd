@@ -161,6 +161,10 @@ def array_and_structure(field: Bits) -> List[str]:
         told.append(f"{index} of {count}, {size}")
     if field.structure:
         told.append(f"laid out in [{cite(field.structure)}]")
+    for case in field.structure_cases:
+        where = f"[{cite(case.structure)}]"
+        when = f" where {case.selector} is {case.value}" if case.selector else ""
+        told.append(f"can be laid out in {where}{when}")
     return told
 
 

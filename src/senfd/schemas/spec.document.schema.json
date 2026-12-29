@@ -518,6 +518,14 @@
                     ],
                     "default": null,
                     "description": "The source of the structure that lays out the field. The description of\nthe field refers to the figure, for example \"defined in Figure 125\", or,\nfor an entry of an array, names the structure, for example \"an I/O\nCommand Set Vector\". The structure is the entry of the data model's\n'structures' with this source."
+                },
+                "structure_cases": {
+                    "description": "The structures of which one lays out the field, where the data or the command says\nwhich one; 'structure' is then None",
+                    "items": {
+                        "$ref": "#/$defs/StructureCase"
+                    },
+                    "title": "Structure Cases",
+                    "type": "array"
                 }
             },
             "required": [
@@ -938,7 +946,7 @@
             "description": "Who made the document and of what",
             "properties": {
                 "format": {
-                    "default": 10,
+                    "default": 11,
                     "description": "The format of the data model, the shape its schema gives",
                     "title": "Format",
                     "type": "integer"
@@ -1973,6 +1981,58 @@
                 "source"
             ],
             "title": "Structure",
+            "type": "object"
+        },
+        "StructureCase": {
+            "description": "One of the structures that can lay out a field. For example, an Upstream Port\nDescriptor of MI 2.2 Figure 182 is laid out by Figure 184 where its first byte, TYP,\nis 0, and by Figure 185 where TYP is 1.",
+            "properties": {
+                "structure": {
+                    "$ref": "#/$defs/Source",
+                    "description": "The source of the structure, which is an entry of the data model's 'structures'\n    "
+                },
+                "selector": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The acronym of the field whose value selects the structure, for example 'TYP'; None\nwhere no field is known to select it, as for the entries of the Discovery log page",
+                    "title": "Selector"
+                },
+                "selector_in": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/Source"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The source of the structure that has the field 'selector', where that is the\nstructure selected; None where the field is of the same figure as the field laid\nout, as ENTFMT of Base 2.4 Figure 598"
+                },
+                "value": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The value of the field 'selector' that selects the structure",
+                    "title": "Value"
+                }
+            },
+            "required": [
+                "structure"
+            ],
+            "title": "StructureCase",
             "type": "object"
         },
         "Typed": {

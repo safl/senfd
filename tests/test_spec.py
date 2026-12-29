@@ -3199,6 +3199,145 @@ def test_a_structure_is_sized_by_the_fields_that_its_last_byte_is_a_sum_of(
     assert got == expected
 
 
+def cases_of(spec, number):
+    """The 'structure_cases' of the entries of the arrays of the figure 'number', by the
+    figures, the selector, the figure that has it, and the value"""
+
+    (found,) = [s for s in spec.structures if s.source.figure_nr == number]
+    return [
+        [
+            (
+                case.structure.figure_nr,
+                case.selector,
+                case.selector_in and case.selector_in.figure_nr,
+                case.value,
+            )
+            for case in field.structure_cases
+        ]
+        for field in found.fields
+        if field.array
+    ]
+
+
+FOO_PORTS = (
+    ("Foo Connector Descriptor", ("Bytes", "Description"))
+    + (("00", "Foo Port Descriptor Count (FPDC): The number of Foo Port Descriptors."),)
+    + (("Impl Spec", "Foo Port Descriptor 0: The first Foo Port Descriptor."),)
+    + (("Impl Spec", "Foo Port Descriptor N: The last Foo Port Descriptor."),)
+)
+
+
+def foo_port(number, caption, says):
+    return figure_of(
+        number,
+        caption,
+        ("Bytes", "Description"),
+        ("00", f"Type (TYP): The type. {says}"),
+        ("01", "Length (LEN): The length."),
+    )
+
+
+@pytest.mark.parametrize(
+    "second, selected",
+    [
+        ("This field shall be set to 1h.", [("TYP", 184, 0), ("TYP", 185, 1)]),
+        ("This field shall be cleared to 0h.", [(None, None, None)] * 2),
+        ("It has some value.", [(None, None, None)] * 2),
+    ],
+)
+def test_an_entry_that_one_of_two_structures_lays_out_has_both_as_cases(
+    second, selected
+):
+    """An Upstream Port Descriptor of MI 2.2 Figure 182 is laid out by Figure 184 where
+    TYP is 0, and by Figure 185 where TYP is 1"""
+
+    from senfd.documents.spec import cite
+    from senfd.query import array_and_structure
+
+    spec = document_of(
+        figure_of(182, *FOO_PORTS),
+        foo_port(184, "Wire Foo Port Descriptor", "This field shall be cleared to 0h."),
+        foo_port(185, "Bus Foo Port Descriptor", second),
+    )
+    expected = [(nr, *by) for nr, by in zip((184, 185), selected)]
+    assert cases_of(spec, 182) == [expected, expected]
+    figures = {s.source.figure_nr: s for s in spec.structures}
+    assert [f.structure for f in figures[182].fields] == [None, None, None]
+    assert {figures[nr].kind for nr in (184, 185)} == {"data_structure"}
+    _, *told = array_and_structure(figures[182].fields[1])
+    assert told == [
+        f"can be laid out in [{cite(figures[nr].source)}]"
+        + (f" where {selector} is {value}" if selector else "")
+        for nr, selector, _, value in expected
+    ]
+
+
+def test_an_entry_that_one_structure_is_named_for_links_that_structure():
+    """An Expansion Connector Port Descriptor of MI 2.2 Figure 186 is laid out by
+    Figure 187, "Expansion Connector PCIe Port Descriptor\" """
+
+    spec = document_of(
+        figure_of(186, *FOO_PORTS),
+        foo_port(187, "Foo Bus Port Descriptor", "This field shall be cleared to 0h."),
+        foo_port(188, "Foo Port Descriptor Header", "The type."),
+    )
+    (found,) = [s for s in spec.structures if s.source.figure_nr == 186]
+    linked = [f.structure and f.structure.figure_nr for f in found.fields]
+    assert linked == [None, 187, 187]
+    assert cases_of(spec, 186) == [[], []]
+
+
+@pytest.mark.parametrize(
+    "first, selected",
+    [
+        (
+            "The first entry as defined in Figure 599 for long foo entries and as "
+            "defined in Figure 320 for short foo entries, where TEL is a size.",
+            [(599, "FMT", None, 2), (320, "FMT", None, 1)],
+        ),
+        (
+            "Either the first Short Foo as defined in Figure 320 or the first Long Foo "
+            "as defined in Figure 599.",
+            [(320, None, None, None), (599, None, None, None)],
+        ),
+        ("The first entry as defined in Figure 599. Refer to Figure 320.", []),
+    ],
+)
+def test_an_entry_that_two_figures_define_has_both_as_cases(first, selected):
+    """ENTFMT of Base 2.4 Figure 598 selects between Figures 599 and 320. No field is
+    known to select between Figures 320 and 321 for an entry of Figure 322."""
+
+    from senfd.documents.spec import Entry, resolve
+
+    def entry(number, caption):
+        return figure_of(
+            number,
+            caption,
+            ("Bytes", "Description"),
+            ("07:00", "Foo Address (FADDR): The address."),
+        )
+
+    spec = document_of(
+        figure_of(
+            598,
+            "Foo Management - Data",
+            ("Bytes", "Description"),
+            ("07:00", "Total Length (TDL): The length."),
+            ("08", "Entry Format (FMT): The format of the entries."),
+            ("(TEL - 1) + 9: 9", f"Foo Information Entry 0: {first}"),
+            ("TDL - 1: TDL - TEL", "Foo Information Entry N: The last, if present."),
+        ),
+        entry(320, "Short Foo"),
+        entry(599, "Long Foo"),
+    )
+    (found,) = [s for s in spec.structures if s.source.figure_nr == 598]
+    found.fields[1].values = [
+        Entry(value=f"{code}h", value_column="value", name=name)
+        for code, name in enumerate(("Reserved", "Short foo entry", "Long foo entry"))
+    ]
+    assert cases_of(resolve(spec), 598) == [selected, selected]
+
+
 def test_an_array_has_the_maximum_its_counting_field_states_in_other_words():
     """NUMCIDS of Base 2.4 Figure 139: "There may be up to 2,047 identifiers in the
     list." """
