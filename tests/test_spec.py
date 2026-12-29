@@ -3019,20 +3019,52 @@ def test_a_structure_with_two_fields_for_its_whole_size_is_sized_by_neither():
     assert sized("Foo Descriptor", *fields) == NOT_SIZED
 
 
-def test_a_structure_of_a_fixed_size_is_not_sized_by_a_field():
-    """LEN of the PCIe Upstream Port Descriptor of MI 2.2, which is always 6"""
+@pytest.mark.parametrize(
+    "name, text, expected",
+    [
+        (
+            "Foo Descriptor",
+            "The length of the Foo Descriptor in bytes.",
+            (["LEN"], "bytes", 0, None),
+        ),
+        (
+            "Foo Descriptor",
+            "The total length of the Foo Descriptor in bytes is the value in this field "
+            "plus 2. This field shall be cleared to 0h.",
+            (["LEN"], "bytes", 2, None),
+        ),
+        (
+            "Foo List",
+            "The length of the Foo List in bytes. If the Foo Overflow bit is set to '1', "
+            "then this field shall be cleared to 0h.",
+            (["LEN"], "bytes", 0, "unknown"),
+        ),
+        ("Foo PDU", "Total length of PDU in bytes.", (["LEN"], "bytes", 0, None)),
+        ("PDU Foo Header", "Total length of PDU in bytes.", ([], None, 0, None)),
+        ("Foo Descriptor", "The length of the bar in bytes.", ([], None, 0, None)),
+    ],
+)
+def test_a_structure_whose_fields_have_a_fixed_size_can_be_sized_by_a_field(
+    name, text, expected
+):
+    """LEN of MI 2.2 Figure 187, whose fields are 4 bytes; MUDL of Base 2.4 Figure 269,
+    which "shall be cleared to 0h"; AEOLTL of MI 2.2 Figure 61, which is cleared to 0h
+    where the list overflows; and PLEN of the PDU Common Header of TCP 1.3 Figure
+    25, which is the length of the PDU and not of the header"""
 
     spec = document_of(
         figure_of(
             26,
-            "Foo Descriptor",
+            name,
             ("Bytes", "Description"),
-            ("0", "Length (LEN): The length of the Foo Descriptor in bytes."),
+            ("0", f"Length (LEN): {text}"),
             ("1", "Foo Type (FT): The type."),
         )
     )
     found = spec.structures[0]
-    assert (found.size, found.sized_by, found.size_unit) == (2, [], None)
+    assert found.size == 2
+    got = (found.sized_by, found.size_unit, found.size_added, found.size_at_zero)
+    assert got == expected
 
 
 def test_a_number_that_a_description_adds_to_a_size_is_recorded():
