@@ -81,7 +81,17 @@ is ``create_io_completion_queue``. The ``SpecDocument`` has these parts:
   register has its ``offset`` in bytes, counted from ``offset_base`` for a
   register of a PCI capability, or an ``offset_formula`` for the doorbell
   registers. ``size`` is the size of the structure in bytes, where no range
-  of its fields is a formula.
+  of its fields is a formula. Where the size varies and a description says
+  which fields give the size of the whole structure, ``sized_by`` lists
+  those fields, and the size is the sum of their values in ``size_unit``,
+  ``bytes`` or ``dwords``, plus ``size_added`` bytes. For example, DSZE is
+  the size of an FDP Configuration Descriptor, Base 2.4 Figure 294, and
+  EHL + EL + 3 is the size of a Persistent Event, Figure 234. A field within
+  another field is given with the acronyms of both, as "AEOLLI.AEOLTL".
+  ``size_at_zero`` is set where the value 0 is not a size: ``unknown`` where
+  the field does not give the size, and ``end_of_list`` where the list of
+  these structures ends. A structure with no ``size`` and an empty
+  ``sized_by`` varies in size, and no field is known to give its size.
 * ``values``: the tables of values, such as status codes or identifiers, by
   the ``kind`` of their caption, with the ``scope`` that the caption limits
   them to. Each entry has a ``name``, and can have an ``acronym``. Where the

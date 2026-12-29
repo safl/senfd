@@ -22,6 +22,7 @@ from typing import (
     Iterator,
     List,
     Literal,
+    NamedTuple,
     Optional,
     Tuple,
     Union,
@@ -660,6 +661,10 @@ class CommandSet(Model):
     """Its commands, by their names as keys, as 'zone_append'"""
 
 
+SizeUnit = Literal["bytes", "dwords"]
+SizeAtZero = Literal["unknown", "end_of_list"]
+
+
 class Structure(Model):
     """
     A layout of fields that is no command's dwords: a data structure, a log
@@ -737,6 +742,27 @@ class Structure(Model):
     """
     The size of the structure in bytes, by the highest bound of its fields. None where
     a field's range is a formula or open, so that the data gives the size.
+    """
+    sized_by: List[str] = Field(default_factory=list)
+    """
+    The fields whose values add up to the size of the whole structure, where 'size' is
+    None and a description says so: DSZE of the FDP Configuration Descriptor of Base 2.4
+    Figure 294, or EHL and EL of the Persistent Event of Figure 234. Each is the acronym
+    of the field, after the acronyms of the fields that it is within, as
+    "AEOLLI.AEOLTL" of the AE Occurrence List of MI 2.2. Empty where no description
+    gives the size, which then is not known to be fixed.
+    """
+    size_unit: Optional[SizeUnit] = None
+    """The unit of the values of the fields 'sized_by', as "dwords" for LPL of the Rate
+    Limiting Log Page of NVM 1.3"""
+    size_added: int = 0
+    """The bytes to add to the values of the fields 'sized_by' to get the size, as 4 for
+    NIDL of the Namespace Identification Descriptor of Base 2.4 Figure 342"""
+    size_at_zero: Optional[SizeAtZero] = None
+    """
+    What the value 0 of the field 'sized_by' says other than a size: "unknown" where the
+    structure has a size that the field does not give, as TDLPL of the Discovery Log Page
+    of Base 2.4; "end_of_list" where the list of these structures ends, as NIDL
     """
 
     @model_validator(mode="before")
@@ -6500,6 +6526,7 @@ def name_structures(document: SpecDocument) -> None:
     renamed_by_linking_field(document)
     for structure in document.structures:
         structure.size = size_of(structure)
+        give_size_fields(structure)
     by_document: Dict[str, List[Structure]] = {}
     for structure in document.structures:
         by_document.setdefault(structure.source.document, []).append(structure)
@@ -6552,6 +6579,162 @@ def size_of(structure: Structure) -> Optional[int]:
         return None
     upper = max(f.upper for f in structure.fields if f.upper is not None)
     return upper + 1 if structure.unit == "bytes" else upper // 8 + 1
+
+
+REGEX_SIZE_OF = re.compile(
+    r"\b(?:size|length|number of (?P<counted>bytes|dwords))"
+    r"(?:,? in (?P<unit>bytes|dwords),?)? (?:of|in) (?P<sized>[^.,;(]+)",
+    re.IGNORECASE,
+)
+REGEX_SIZE_UNIT = re.compile(r"\bin (bytes|dwords)\b", re.IGNORECASE)
+REGEX_SIZED_END = re.compile(
+    r" (?:in (?:bytes|dwords)|including|that|and|data available|is)\b.*", re.IGNORECASE
+)
+REGEX_SIZED_FILLER = re.compile(
+    r"\b(?:this|the|entire|format|data structure|log page)\b", re.IGNORECASE
+)
+
+
+def sized_words(text: str) -> List[str]:
+    """The words of 'text' that tell one structure from another, in singular"""
+
+    words = re.findall(r"[\w-]+", REGEX_SIZED_FILLER.sub(" ", text.lower()))
+    return [word.removesuffix("s") for word in words]
+
+
+def sizes_structure(sized: str, structure: Structure) -> bool:
+    """Whether 'sized', what a description gives the size of, is 'structure'"""
+
+    words, named = sized_words(sized), sized_words(structure.name)
+    if sized.lower() == "this log page":
+        # A log page has a title without "Log Page"; its other formats have one with it,
+        # as "Command and Feature Lockdown Log Page - Enhanced"
+        return structure.kind == "log_page" or "log page" in structure.title.lower()
+    if words == ["pdu"]:
+        return "pdu" in named
+    if words == ["data", "portion", "of", "command"]:
+        return named == ["data"]
+    return bool(words) and words == named
+
+
+REGEX_SIZE_SUM = re.compile(
+    r"\btotal length of the (?P<sized>[\w -]+?) in (?P<unit>bytes|dwords) is the value "
+    r"in this field plus (?:the value in the (?P<other>[\w -]+?) field plus )?"
+    r"(?P<added>\w+)",
+    re.IGNORECASE,
+)
+REGEX_SIZE_WITHOUT = re.compile(
+    r"\blength of the (?P<sized>[\w -]+?)(?: Area)? in (?P<unit>bytes) without "
+    r"including the first (?P<added>\w+) bytes\b",
+    re.IGNORECASE,
+)
+REGEX_AT_ZERO = re.compile(r"\bcleared to 0h\b", re.IGNORECASE)
+REGEX_END_OF_LIST = re.compile(r"\bend of the [\w ]*\blist\b", re.IGNORECASE)
+NUMBER_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight")
+
+
+class SizeField(NamedTuple):
+    """What a description says of the size of a structure"""
+
+    unit: SizeUnit
+    added: int = 0
+    other: Optional[str] = None
+    """The name of the field whose value is added"""
+
+
+def size_field(field: Bits, structure: Structure) -> Optional[SizeField]:
+    """
+    How 'field' gives the size of the whole of 'structure', or None where its
+    description does not say that the field does
+    """
+
+    def unit_of(text: str) -> SizeUnit:
+        return "dwords" if text.lower() == "dwords" else "bytes"
+
+    named = sized_words(structure.name)
+    for sentence in sentences(field.description):
+        total = REGEX_SIZE_SUM.search(sentence) or REGEX_SIZE_WITHOUT.search(sentence)
+        if total:
+            # Such a sentence can name the structure by the end of its name: "event"
+            words, added = sized_words(total["sized"]), total["added"].lower()
+            number = NUMBER_WORDS.index(added) if added in NUMBER_WORDS else added
+            if words and named[-len(words) :] == words and str(number).isdigit():
+                other = total.groupdict().get("other")
+                return SizeField(unit_of(total["unit"]), int(number), other)
+            continue
+        in_unit = REGEX_SIZE_UNIT.search(sentence)
+        for match in REGEX_SIZE_OF.finditer(sentence):
+            sized = REGEX_SIZED_END.sub("", match["sized"]).strip()
+            unit = match["counted"] or match["unit"] or (in_unit and in_unit[1])
+            if unit and sizes_structure(sized, structure):
+                return SizeField(unit_of(unit))
+        # The description of PLEN of the Kickstart Discovery Request PDU of TCP 1.3
+        # gives the unit and not what the length is of
+        if in_unit and field.name == "PDU Length":
+            if sizes_structure("PDU", structure):
+                return SizeField(unit_of(in_unit[1]))
+    return None
+
+
+def sentences(text: str) -> List[str]:
+    """The sentences of 'text', each on one line"""
+
+    return re.split(r"(?<=[.])\s", " ".join(text.split()))
+
+
+def size_at_zero(field: Bits) -> Optional[SizeAtZero]:
+    """What the description of 'field' has the value 0 say other than a size"""
+
+    for sentence in sentences(field.description):
+        if REGEX_AT_ZERO.search(sentence):
+            return "end_of_list" if REGEX_END_OF_LIST.search(sentence) else "unknown"
+    return None
+
+
+def fields_by_path(
+    fields: List[Bits], within: Tuple[str, ...] = ()
+) -> Iterator[Tuple[str, Bits]]:
+    """Each field of 'fields' that has an acronym, and the fields within it, with its
+    acronym after those of the fields it is within, as "AEOLLI.AEOLTL" """
+
+    for field in fields:
+        if field.acronym:
+            path = (*within, field.acronym)
+            yield ".".join(path), field
+            yield from fields_by_path(field.fields, path)
+
+
+def give_size_fields(structure: Structure) -> None:
+    """
+    Set 'sized_by' and the keys that go with it, where the size of 'structure' varies
+    and exactly one field gives the size of the whole structure
+    """
+
+    structure.sized_by, structure.size_unit = [], None
+    structure.size_added, structure.size_at_zero = 0, None
+    if structure.size is not None:
+        return
+    fields = [
+        (path, field)
+        for path, field in fields_by_path(structure.fields)
+        if field.role == "field" and field.array is None
+    ]
+    found = [
+        (path, field, given)
+        for path, field in fields
+        for given in [size_field(field, structure)]
+        if given
+    ]
+    if len(found) != 1:
+        return
+    path, field, given = found[0]
+    added = [p for p, f in fields if given.other and f.name == given.other]
+    if given.other and len(added) != 1:
+        return
+    structure.sized_by = [*added, path]
+    structure.size_unit = given.unit
+    structure.size_added = given.added
+    structure.size_at_zero = size_at_zero(field)
 
 
 def operations_of(document: SpecDocument) -> Iterator[Operation]:
