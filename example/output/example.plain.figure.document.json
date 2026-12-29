@@ -1,8 +1,8 @@
 {
   "meta": {
     "format": 10,
-    "version": "0.27.1",
-    "senfd_sha256": "2f2eca217a0b08c4d5dd3c2496417eb8d08c34e5a4f8f9a8063418e3bae1d7d5",
+    "version": "0.28.0",
+    "senfd_sha256": "74319fb795366c2063808029e34ebcadd5d7fde29e0f5a5b756c0a4052d26bf5",
     "stem": "example",
     "name": null,
     "key": null,
