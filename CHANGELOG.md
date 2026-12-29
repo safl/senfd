@@ -10,6 +10,27 @@ lands on `main`, `.github/workflows/release.yml` checks both, takes the build
 that the pull request's checks tested, publishes it to PyPI, tags it, and
 creates the GitHub release. Release tags are not pushed by hand.
 
+## 0.28.0
+
+A structure whose size varies has the fields that give the size of the whole
+structure. The new keys are `sized_by`, `size_unit`, `size_added` and
+`size_at_zero`, and the format of the data model is 10.
+
+`sized_by` lists the fields. The size is the sum of their values, in the
+`size_unit` "bytes" or "dwords", plus `size_added` bytes. DSZE is the size of
+an FDP Configuration Descriptor, Base 2.4 Figure 294, and EHL + EL + 3 is the
+size of a Persistent Event, Figure 234. The fields are taken from the
+descriptions, or from the range of the last field of the structure.
+
+`size_at_zero` is set where the value 0 is not a size: "unknown" where the
+field does not give the size, as TDLPL of the Discovery log page, and
+"end_of_list" where the list of these structures ends, as NIDL of a Namespace
+Identification Descriptor. A structure with no `size` and an empty `sized_by`
+varies in size, and no field is known to give its size.
+
+Twelve more arrays have `counted_by`, among them the entries of the Discovery
+log page, counted by NUMREC, and the Extended Attributes, counted by NUMEXAT.
+
 ## 0.27.1
 
 A table that defines a field for each value of another field gives the
