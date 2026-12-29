@@ -10,6 +10,27 @@ lands on `main`, `.github/workflows/release.yml` checks both, takes the build
 that the pull request's checks tested, publishes it to PyPI, tags it, and
 creates the GitHub release. Release tags are not pushed by hand.
 
+## 0.29.0
+
+An entry of an array that one of several structures lays out has the new key
+`structure_cases`, and the format of the data model is 11. Each case has the
+`structure`, and the field and the value that select it. An Upstream Port
+Descriptor of MI 2.2 Figure 182 is laid out by Figure 184 where TYP is 0, and
+by Figure 185 where TYP is 1. ENTFMT selects the layout of the entries of Base
+2.4 Figure 598. No field is known to select the layout of an entry of the
+Discovery log page, Base 2.4 Figure 322, so `selector` is null there. The
+entries of MI 2.2 Figure 186 have the `structure` Figure 187.
+
+`sized_by` is also set for a structure that has a `size`, where a field gives
+the length of the structure, as LEN of MI 2.2 Figure 187. `size` is the size
+of the fields that the figure lays out, and the field can give a larger size.
+Ten structures have both keys.
+
+A range of another length than the field that holds its size says is a
+candidate erratum: HMACV of Base 2.4 Figure 689, whose range is one byte
+longer than HMACS, and KXV of Figure 875, whose range is ten bytes longer than
+KXVLEN.
+
 ## 0.28.0
 
 A structure whose size varies has the fields that give the size of the whole
