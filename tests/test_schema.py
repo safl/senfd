@@ -159,7 +159,7 @@ def test_what_a_schema_cannot_say_loading_the_data_model_refuses(values):
 
 
 # The format of the data model, and the SHA-256 of the shape its schemas give
-FORMAT_SHAPE = (11, "db91ef68e54246e0690ac32fc8c5d6346ae7df1e3a06b80cef7c48d475210b80")
+FORMAT_SHAPE = (12, "d0e1071b09adbca19d1a5be645c170cc400b869d64961da283ffe479a957aaec")
 
 
 def shape(node: typing.Any) -> typing.Any:

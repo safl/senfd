@@ -253,6 +253,17 @@ that a column names by an index, such as "Source Range 0" to "Source Range
 groups, whose ``fields`` are the rows at offsets from the start of the
 entry.
 
+A field whose length is the value of another field of the structure has
+``length_by``, the acronym of that field, and ``length_scale``, the bytes
+that 1 in that field stands for. NID of Base 2.4 Figure 342, at bytes
+"(NIDL + 3):04", has the ``length_by`` NIDL and the ``length_scale`` 1.
+BPSZ of Figure 280 counts units of 128 KiB, so BPD has the ``length_scale``
+131072. The acronym of a field within another field follows the acronym of
+the outer field, as in ``sized_by``. For an entry of an array, ``length_by``
+is the field that gives the length of each entry, as PHDS of Figure 305.
+Both keys are null where the range is not as long as the value of one field
+times a number, and where the field with the length holds a 0's based value.
+
 A field has ``structure`` where another figure lays out the field. Where
 that figure lays out bits and the field is no entry of an array, the field
 also has the fields of that figure as its own ``fields``, counted from bit

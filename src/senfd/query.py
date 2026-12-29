@@ -159,6 +159,9 @@ def array_and_structure(field: Bits) -> List[str]:
             else "each of the size the data says"
         )
         told.append(f"{index} of {count}, {size}")
+    if field.length_by:
+        times = f" times {field.length_scale}" if field.length_scale != 1 else ""
+        told.append(f"as many bytes as the value of {field.length_by}{times}")
     if field.structure:
         told.append(f"laid out in [{cite(field.structure)}]")
     for case in field.structure_cases:

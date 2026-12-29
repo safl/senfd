@@ -455,6 +455,32 @@
                     "description": "How many bits or bytes the range is, where its bounds give it, as 16\nof '16*N + 15:16*N'",
                     "title": "Width"
                 },
+                "length_by": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The field of the structure whose value gives the length of this field, where the\nrange is a formula whose length is that value times 'length_scale': NIDL for NID of\nBase 2.4 Figure 342, which is bytes \"(NIDL + 3):04\". It is the acronym of that\nfield, after the acronyms of the fields that it is within. For an entry of an array,\nit gives the length of each entry, as PHDS of Figure 305.",
+                    "title": "Length By"
+                },
+                "length_scale": {
+                    "anyOf": [
+                        {
+                            "type": "integer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The bytes that 1 in the field 'length_by' stands for: 1 for NIDL, 4 for NVMECSS\nof Base 2.4 Figure 431, and 131072 for BPSZ of Figure 280; None where 'length_by' is\nNone",
+                    "title": "Length Scale"
+                },
                 "fields": {
                     "description": "The fields within this one, as its description lays them out",
                     "items": {
@@ -946,7 +972,7 @@
             "description": "Who made the document and of what",
             "properties": {
                 "format": {
-                    "default": 11,
+                    "default": 12,
                     "description": "The format of the data model, the shape its schema gives",
                     "title": "Format",
                     "type": "integer"
