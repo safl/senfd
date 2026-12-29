@@ -2495,6 +2495,49 @@ def counted_by(entry: Bits, fields: List[Bits]) -> set:
     }
 
 
+def misfitting(fields: List[Bits], source: Source) -> List[Erratum]:
+    """
+    The candidate errata of fields whose ranges are longer or shorter, by a number of
+    bytes, than the field that holds their size says. HMACS of Base 2.4 Figure 689 is
+    "the size in bytes of the HMAC in the HMACV field", and the range of HMACV,
+    "(HMACS+RANDNS+12): (RANDNS+12)", is HMACS + 1 bytes long.
+    """
+
+    errata = []
+    for field in fields:
+        if field.unit != "bytes" or not field.formula or not field.acronym:
+            continue
+        try:
+            upper, lower = bounds_of(field)
+        except senfd.ranges.RangeError:
+            # A bound written plainly can start with a minus, which is no formula
+            continue
+        length = upper - lower + senfd.ranges.Expression.number(1)
+        excess = length.terms.get((), 0)
+        for sizing in fields:
+            if not sizing.acronym or REGEX_ZEROS_BASED.search(sizing.description):
+                continue
+            acronym = re.escape(field.acronym)
+            named = rf"\b(?:size|length) in bytes (?:of|in) [^.]*?\b(?:{acronym}"
+            named += rf"|{re.escape(field.name)}(?: \({acronym}\))?) field\b"
+            text = " ".join(sizing.description.split())
+            if (
+                excess
+                and length.terms == {(sizing.acronym,): 1, (): excess}
+                and re.search(named, text, re.IGNORECASE)
+            ):
+                errata.append(
+                    Erratum(
+                        code="range",
+                        message=f"Field {field.range} {field.name}: {length} bytes, "
+                        f"and {sizing.acronym} is the size of the field in bytes",
+                        found=field.range,
+                        source=source,
+                    )
+                )
+    return errata
+
+
 def took(
     document: "SpecDocument",
     errata: List[Erratum],
@@ -2904,7 +2947,7 @@ def add_figure(document: SpecDocument, figure: NormalizedFigure, stem: str) -> N
         errata = uncovered(fields, figure.layout.unit, source)
         errata += uncovered_entries(fields, figure.layout.unit, source)
         errata += misnumbered(fields, figure.layout.unit, source)
-    errata += shared_acronyms(fields, source) + counted
+    errata += shared_acronyms(fields, source) + counted + misfitting(fields, source)
     unit = figure.layout.unit
     if unit == "bits" and kind != "register" and unaligned(fields):
         unit = "bytes"
