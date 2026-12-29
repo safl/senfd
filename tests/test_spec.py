@@ -2947,6 +2947,175 @@ def test_an_array_is_counted_by_the_field_of_its_letter_in_the_other_case():
     assert {(a.counted_by, a.counted_from_zero) for a in arrays} == {("N", False)}
 
 
+def sized(caption, *fields):
+    """The keys for the size of a structure of 'fields', which ends in bytes whose
+    number the data gives"""
+
+    rows = [(f"{n}", text) for n, text in enumerate(fields)]
+    tail = (f"N:{len(fields)}", "Foo Bytes (FB): The bytes.")
+    figure = figure_of(26, caption, ("Bytes", "Description"), *rows, tail)
+    structure = document_of(figure).structures[0]
+    assert structure.size is None
+    return (
+        structure.sized_by,
+        structure.size_unit,
+        structure.size_added,
+        structure.size_at_zero,
+    )
+
+
+NOT_SIZED: tuple = ([], None, 0, None)
+
+
+@pytest.mark.parametrize(
+    "caption, text, unit",
+    [
+        ("Foo Descriptor", "The size in bytes of this Foo Descriptor", "bytes"),
+        ("Foo Descriptors", "Number of bytes in the Foo Descriptor", "bytes"),
+        ("Foo Log Page", "The length, in dwords, of this log page", "dwords"),
+        ("Foo Log Page - Enhanced", "The size of this log page in bytes", "bytes"),
+        ("Foo Log Page", "The length in bytes of the entire Foo log page", "bytes"),
+        ("Foo PDU", "Total length of PDU (including CH and DATA) in bytes", "bytes"),
+    ],
+)
+def test_a_structure_is_sized_by_the_field_that_holds_its_whole_size(
+    caption, text, unit
+):
+    """DSZE of Base 2.4 Figure 294, LEN of the element descriptors of MI 2.2, LPL of the
+    Rate Limiting Log Page of NVM 1.3, SZE of Base 2.4 Figure 277, TDLPL of the Discovery
+    log page, and PLEN of the PDUs of TCP 1.3"""
+
+    assert sized(caption, f"Foo Size (FSZ): {text}.") == (["FSZ"], unit, 0, None)
+
+
+def test_a_pdu_is_sized_by_its_pdu_length_that_gives_only_the_unit():
+    """PLEN of the Kickstart Discovery Request PDU of TCP 1.3"""
+
+    text = "PDU Length (PLEN): Variable length in bytes."
+    assert sized("Foo PDU", text) == (["PLEN"], "bytes", 0, None)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The length in bytes of this header",
+        "The size in bytes of the Foo Bytes field",
+        "The size in bytes of each Foo Descriptor Entry",
+        "Info about the length of the Foo Descriptor",
+        "The length in bytes of the header that follows. The total length of the foo "
+        "header in bytes is the value in this field plus 3",
+    ],
+)
+def test_a_structure_is_not_sized_by_the_field_that_holds_another_size(text):
+    """DPLPHL, VSS and CFIDS of Base 2.4, AEOLLI of MI 2.2, and EHL of Base 2.4 Figure
+    234"""
+
+    assert sized("Foo Descriptor", f"Foo Size (FSZ): {text}.") == NOT_SIZED
+
+
+def test_a_structure_with_two_fields_for_its_whole_size_is_sized_by_neither():
+    text = "The size in bytes of this Foo Descriptor."
+    fields = (f"Foo Size (FSZ): {text}", f"Bar Size (BSZ): {text}")
+    assert sized("Foo Descriptor", *fields) == NOT_SIZED
+
+
+def test_a_structure_of_a_fixed_size_is_not_sized_by_a_field():
+    """LEN of the PCIe Upstream Port Descriptor of MI 2.2, which is always 6"""
+
+    spec = document_of(
+        figure_of(
+            26,
+            "Foo Descriptor",
+            ("Bytes", "Description"),
+            ("0", "Length (LEN): The length of the Foo Descriptor in bytes."),
+            ("1", "Foo Type (FT): The type."),
+        )
+    )
+    found = spec.structures[0]
+    assert (found.size, found.sized_by, found.size_unit) == (2, [], None)
+
+
+def test_a_number_that_a_description_adds_to_a_size_is_recorded():
+    """NIDL of Base 2.4 Figure 342, where 0 also ends the list, and RLEN of the Topology
+    MultiRecord of MI 2.2"""
+
+    text = (
+        "Foo Length (FL): The length in bytes of the Foo Bytes field. The total length "
+        "of the Foo Descriptor in bytes is the value in this field plus four. If this "
+        "field is cleared to 0h, then the end of the Foo Descriptor list."
+    )
+    assert sized("Foo Descriptor", text) == (["FL"], "bytes", 4, "end_of_list")
+    text = (
+        "Foo Length (FL): The length of the MultiRecord Area in bytes without including "
+        "the first 5 bytes that are common to all MultiRecords."
+    )
+    assert sized("Foo MultiRecord", text) == (["FL"], "bytes", 5, None)
+
+
+def test_a_size_that_is_the_sum_of_two_fields_names_both():
+    """EHL and EL of the Persistent Event Format, Base 2.4 Figure 234"""
+
+    header = (
+        "Event Header Length (EHL): The length in bytes of the header that follows. The "
+        "total length of the event header in bytes is the value in this field plus 3."
+    )
+    event = (
+        "Event Length (EL): The length in bytes of the data that follows. The total "
+        "length of the event in bytes is the value in this field plus the value in the "
+        "Event Header Length field plus 3."
+    )
+    assert sized("Foo Event Format", header, event) == (["EHL", "EL"], "bytes", 3, None)
+    assert sized("Foo Event Format", event) == NOT_SIZED
+
+
+def test_the_value_0_of_a_size_that_is_not_reported_is_unknown():
+    """TDLPL of the Discovery log page of Base 2.4"""
+
+    text = (
+        "Foo Size (FSZ): The length in bytes of the entire Foo log page. If the value in "
+        "this field is cleared to 0h, then this field is not reported."
+    )
+    assert sized("Foo Log Page", text) == (["FSZ"], "bytes", 0, "unknown")
+
+
+def test_a_structure_sized_by_a_subfield_gives_the_path_to_it():
+    """AEOLTL within AEOLLI of the AE Occurrence List of MI 2.2"""
+
+    from senfd.documents.spec import Bits, Source, Structure, give_size_fields
+
+    common = {"unit": "bits", "role": "field", "kind": "span"}
+    inner = Bits(
+        name="Foo List Total Length",
+        acronym="FLTL",
+        range="22:0",
+        upper=22,
+        lower=0,
+        width=23,
+        description="The length in bytes of the Foo List data structure.",
+        **common,
+    )
+    outer = Bits(
+        name="Foo List Length Info",
+        acronym="FLLI",
+        range="23:0",
+        upper=23,
+        lower=0,
+        width=24,
+        description="Info about the length of the Foo List data structure.",
+        fields=[inner],
+        **common,
+    )
+    structure = Structure(
+        name="Foo List",
+        kind="data_structure",
+        unit="bytes",
+        fields=[outer],
+        source=Source(document="example", figure_nr=61),
+    )
+    give_size_fields(structure)
+    assert structure.sized_by == ["FLLI.FLTL"]
+
+
 def test_an_array_has_the_maximum_its_counting_field_states_in_other_words():
     """NUMCIDS of Base 2.4 Figure 139: "There may be up to 2,047 identifiers in the
     list." """

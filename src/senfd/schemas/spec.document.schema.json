@@ -938,7 +938,7 @@
             "description": "Who made the document and of what",
             "properties": {
                 "format": {
-                    "default": 9,
+                    "default": 10,
                     "description": "The format of the data model, the shape its schema gives",
                     "title": "Format",
                     "type": "integer"
@@ -1870,6 +1870,54 @@
                     "default": null,
                     "description": "The size of the structure in bytes, by the highest bound of its fields. None where\na field's range is a formula or open, so that the data gives the size.",
                     "title": "Size"
+                },
+                "sized_by": {
+                    "description": "The fields whose values add up to the size of the whole structure, where 'size' is\nNone and a description says so: DSZE of the FDP Configuration Descriptor of Base 2.4\nFigure 294, or EHL and EL of the Persistent Event of Figure 234. Each is the acronym\nof the field, after the acronyms of the fields that it is within, as\n\"AEOLLI.AEOLTL\" of the AE Occurrence List of MI 2.2. Empty where no description\ngives the size, which then is not known to be fixed.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "title": "Sized By",
+                    "type": "array"
+                },
+                "size_unit": {
+                    "anyOf": [
+                        {
+                            "enum": [
+                                "bytes",
+                                "dwords"
+                            ],
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "The unit of the values of the fields 'sized_by', as \"dwords\" for LPL of the Rate\nLimiting Log Page of NVM 1.3",
+                    "title": "Size Unit"
+                },
+                "size_added": {
+                    "default": 0,
+                    "description": "The bytes to add to the values of the fields 'sized_by' to get the size, as 4 for\nNIDL of the Namespace Identification Descriptor of Base 2.4 Figure 342",
+                    "title": "Size Added",
+                    "type": "integer"
+                },
+                "size_at_zero": {
+                    "anyOf": [
+                        {
+                            "enum": [
+                                "unknown",
+                                "end_of_list"
+                            ],
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "default": null,
+                    "description": "What the value 0 of the field 'sized_by' says other than a size: \"unknown\" where the\nstructure has a size that the field does not give, as TDLPL of the Discovery Log Page\nof Base 2.4; \"end_of_list\" where the list of these structures ends, as NIDL",
+                    "title": "Size At Zero"
                 },
                 "fields": {
                     "description": "Its fields",

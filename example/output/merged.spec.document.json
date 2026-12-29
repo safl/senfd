@@ -1,8 +1,8 @@
 {
   "meta": {
-    "format": 9,
+    "format": 10,
     "version": "0.27.1",
-    "senfd_sha256": "297decb402e2a718849b0eaed465da167c27ce727d114eb65f118cb361253b22",
+    "senfd_sha256": "8761ca287df5cde39d0c311148b4032c7b9e18496fd08bf2336c4f5bc597ad55",
     "stem": "merged",
     "name": null,
     "key": null,
@@ -10,7 +10,7 @@
     "file": null,
     "sha256": null,
     "input_sha256": "6f8e554fcbc5f5691ef0be2d307d0be9360e4655586ac76c3f9bb30640c54cf9",
-    "combined_sha256": "ec1702d8e8926c6fce7d29cd14a9a2f91362a1328ebed8cffa3918ad27ee04cf"
+    "combined_sha256": "882afe8b087d9b97aa93b563be8ef079b4e33a7330e7e3c897326ee824c34f15"
   },
   "command_sets": {
     "foobar": {
@@ -3944,6 +3944,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 512,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Bar Data",
@@ -4005,6 +4009,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Bar Size",
@@ -4066,6 +4074,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Command Identifier",
@@ -4127,6 +4139,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 2,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Index",
@@ -4188,6 +4204,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 512,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Count",
@@ -4374,6 +4394,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 8,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Size",
@@ -4435,6 +4459,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 2,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Format Size",
@@ -4496,6 +4524,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 16,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Reads",
@@ -4557,6 +4589,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 16,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Reads",
@@ -4618,6 +4654,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Queue Size",
@@ -4710,6 +4750,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 8,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Page Address",
@@ -4802,6 +4846,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Operation",
@@ -4863,6 +4911,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 64,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Number of Foo Zones",
@@ -4924,6 +4976,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Owner",
@@ -4985,6 +5041,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Reserved",
@@ -5083,6 +5143,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Option",
@@ -5144,6 +5208,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 64,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Command",
@@ -5205,6 +5273,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 16,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Key",
@@ -5266,6 +5338,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 16,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Status",
@@ -5327,6 +5403,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Event Count",
@@ -5388,6 +5468,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Reply",
@@ -5449,6 +5533,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 2,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Attribute",
@@ -5510,6 +5598,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 8,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Error Address",
@@ -5571,6 +5663,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Tag",
@@ -5632,6 +5728,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 8,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Header",
@@ -5695,6 +5795,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Word Bar Word",
@@ -5758,6 +5862,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": null,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Bar Identifier",
@@ -6076,6 +6184,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Result",
@@ -6137,6 +6249,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Reserved",
@@ -6235,6 +6351,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 2,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Bar Report Length",
@@ -6296,6 +6416,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo-Bar Number",
@@ -6357,6 +6481,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Indent",
@@ -6418,6 +6546,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Wrap",
@@ -6479,6 +6611,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo First",
@@ -6540,6 +6676,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Second",
@@ -6601,6 +6741,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 18,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Address Family",
@@ -6786,6 +6930,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 8,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Size",
@@ -6882,6 +7030,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 264,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Slot 0 Descriptor",
@@ -7069,6 +7221,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 32,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Entry Key",
@@ -7263,6 +7419,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": null,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Number of Foo Entries",
@@ -7484,6 +7644,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 24,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Result Count",
@@ -7702,6 +7866,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Major Version",
@@ -7794,6 +7962,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4096,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Baz Supported",
@@ -8105,6 +8277,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 2,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Qux Type",
@@ -8211,6 +8387,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 68,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Number of Qux Formats",
@@ -8566,6 +8746,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 4,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Reserved",
@@ -8658,6 +8842,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 8,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Reserved",
@@ -8750,6 +8938,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 5,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Qux Guard",
@@ -8848,6 +9040,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 8,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Foo Opcode",
@@ -8940,6 +9136,10 @@
       "offset_base": null,
       "offset_formula": null,
       "size": 16,
+      "sized_by": [],
+      "size_unit": null,
+      "size_added": 0,
+      "size_at_zero": null,
       "fields": [
         {
           "name": "Reserved",
@@ -11349,6 +11549,10 @@
         "offset_base": null,
         "offset_formula": null,
         "size": 16,
+        "sized_by": [],
+        "size_unit": null,
+        "size_added": 0,
+        "size_at_zero": null,
         "fields": [
           {
             "name": "Foo Reads",
@@ -11441,6 +11645,10 @@
         "offset_base": null,
         "offset_formula": null,
         "size": 16,
+        "sized_by": [],
+        "size_unit": null,
+        "size_added": 0,
+        "size_at_zero": null,
         "fields": [
           {
             "name": "Foo Reads",
@@ -11973,9 +12181,9 @@
   },
   "documents": {
     "example": {
-      "format": 9,
+      "format": 10,
       "version": "0.27.1",
-      "senfd_sha256": "297decb402e2a718849b0eaed465da167c27ce727d114eb65f118cb361253b22",
+      "senfd_sha256": "8761ca287df5cde39d0c311148b4032c7b9e18496fd08bf2336c4f5bc597ad55",
       "stem": "example",
       "name": null,
       "key": null,
@@ -11986,9 +12194,9 @@
       "combined_sha256": null
     },
     "invalid": {
-      "format": 9,
+      "format": 10,
       "version": "0.27.1",
-      "senfd_sha256": "297decb402e2a718849b0eaed465da167c27ce727d114eb65f118cb361253b22",
+      "senfd_sha256": "8761ca287df5cde39d0c311148b4032c7b9e18496fd08bf2336c4f5bc597ad55",
       "stem": "invalid",
       "name": null,
       "key": null,
