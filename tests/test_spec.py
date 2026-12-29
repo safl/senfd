@@ -3116,6 +3116,43 @@ def test_a_structure_sized_by_a_subfield_gives_the_path_to_it():
     assert structure.sized_by == ["FLLI.FLTL"]
 
 
+@pytest.mark.parametrize(
+    "counting, last",
+    [
+        (
+            "The number of downstream channels.",
+            "The last. N is equal to the value in the NUMF field minus 1h.",
+        ),
+        ("The count.", "The last. N is the equal to the value of the NUMF field."),
+        (
+            "The count.",
+            "The last. N is defined as the value in the NUMF field minus 1.",
+        ),
+        ("The number\nof Foo Entries in this list.", "The last."),
+        ("The number of foos contained in the log page.", "The last."),
+        ("The number of records contained in this log page.", "The last."),
+    ],
+)
+def test_an_array_is_counted_by_the_field_that_the_text_relates_to_it(counting, last):
+    """TWMCDC of MI 2.2 Figure 189, ECPDC of Figure 186, NUMKR of TCP 1.3 Figure 35,
+    NUMAEE of MI 2.2 Figure 91, NUMPSUB of Base 2.4 Figure 282, NUMREC of Figure 322"""
+
+    spec = document_of(
+        figure_of(
+            26,
+            "Foo Log Page",
+            ("Bytes", "Description"),
+            ("1:0", f"Foo Number (NUMF): {counting}"),
+            ("3:2", "Foo Revision (FR): The number of the revision."),
+            ("7:4", "Foo Entry 0: The first."),
+            ("...", ""),
+            ("(N*4)+7:(N*4)+4", f"Foo Entry N: {last}"),
+        ),
+    )
+    arrays = [f.array for f in spec.structures[0].fields if f.array]
+    assert [a.counted_by for a in arrays] == ["NUMF", "NUMF"]
+
+
 def test_an_array_has_the_maximum_its_counting_field_states_in_other_words():
     """NUMCIDS of Base 2.4 Figure 139: "There may be up to 2,047 identifiers in the
     list." """

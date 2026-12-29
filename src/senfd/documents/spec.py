@@ -2352,12 +2352,14 @@ def counter_of(name: str, entry: Bits, fields: List[Bits]) -> Optional[str]:
     acronym of one letter in the other case, as N of "Addressable Namespace n"; else the
     field whose description gives the letter of the last entry, as "represented as M"
     of NUMHENT for "Host Entry M", or that the last entry says the letter is the value
-    of, as "where N is the value of the NMED field"; else the field whose description
-    says it is the number of the entries, as "the number of Registrant data
-    structures" of REGSTRNT
+    of, as "where N is the value of the NMED field" or "N is equal to the value of the
+    UPDC field minus 1h"; else the field whose description says it is the number of the
+    entries, as "the number of Registrant data structures" of REGSTRNT, or, of the only
+    array of a log page, "the number of records contained in this log page" of NUMREC
     """
 
     acronyms = {f.acronym for f in fields if f.acronym}
+    texts = {f.acronym: " ".join(f.description.split()) for f in fields if f.acronym}
     words = (entry.name or "").replace(name, " ", 1)
     named = set(re.findall(r"\b[A-Za-z][A-Za-z0-9]*\b", words)) & acronyms
     if len(named) == 1:
@@ -2367,27 +2369,32 @@ def counter_of(name: str, entry: Bits, fields: List[Bits]) -> Optional[str]:
         if letter[1].upper() in acronyms:
             return letter[1].upper()
         given = re.compile(rf"\brepresented as {letter[1]}\b", re.IGNORECASE)
-        named = {f.acronym for f in fields if f.acronym and given.search(f.description)}
+        named = {acronym for acronym, text in texts.items() if given.search(text)}
         valued = re.search(
-            rf"\bwhere {letter[1]} is the value of the (\w+) field\b",
-            entry.description,
+            rf"\b{letter[1]} is (?:defined as )?(?:the )?(?:equal to )?(?:the )?"
+            r"value (?:of|in) the (\w+) field\b",
+            " ".join(entry.description.split()),
             re.IGNORECASE,
         )
         if not named and valued and valued[1] in acronyms:
             named = {valued[1]}
         if len(named) == 1:
             return named.pop()
-    words_of = re.escape(name).replace("\\ ", r"\s+")
-    plural = (
-        words_of[:-1] + "(?:y|ies)" if name.endswith("y") else words_of + "(?:s|es)?"
-    )
-    counting = re.compile(rf"\bnumber of {plural}\b", re.IGNORECASE)
-    named = {
-        f.acronym
-        for f in fields
-        if f.acronym and f.array is None and counting.search(f.description)
-    }
-    return named.pop() if len(named) == 1 else None
+    single = {f.acronym for f in fields if f.acronym and f.array is None}
+
+    def counting(counted: str) -> Optional[str]:
+        counts = re.compile(rf"\bnumber of {counted}\b", re.IGNORECASE)
+        named = {a for a in single if a and counts.search(texts[a])}
+        return named.pop() if len(named) == 1 else None
+
+    def plural(text: str) -> str:
+        words = re.escape(text)
+        return words[:-1] + "(?:y|ies)" if text.endswith("y") else words + "(?:s|es)?"
+
+    found = counting(plural(name)) or counting(plural(name.removesuffix(" Entry")))
+    if found is None and len({f.array.name for f in fields if f.array}) == 1:
+        found = counting(r"records contained in th(?:e|is) log page")
+    return found
 
 
 REGEX_ZEROS_BASED = re.compile(r"\b0(?:'s|’s)?[- ]based\b", re.IGNORECASE)
